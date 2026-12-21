@@ -32,12 +32,10 @@
     }
     button { cursor: pointer; font-weight: 700; }
     button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
-    .chars { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 10px; margin-top: 10px; }
-    .char-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer; text-align: left; }
+    .chars { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .char-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 10px; padding: 14px 12px; cursor: pointer; text-align: center; }
     .char-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .char-name { font-weight: 800; font-size: 0.95rem; }
-    .char-role { font-size: 0.76rem; color: var(--accent-2); margin-bottom: 6px; }
-    .stat-line { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .char-name { font-weight: 800; font-size: 1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin-top: 10px; }
     th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); }
@@ -48,7 +46,7 @@
     .hud-tl {
       position: fixed; top: 12px; left: 12px; z-index: 25;
       background: rgba(8, 18, 30, 0.88); border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 175px;
+      padding: 7px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 185px;
     }
     .hud-tl .score { font-weight: 900; font-size: 1rem; }
     .hud-tl .clock { font-size: 0.8rem; color: var(--accent-2); font-weight: 700; }
@@ -56,8 +54,8 @@
     .hud-tr { position: fixed; top: 12px; right: 12px; z-index: 25; display: flex; gap: 6px; }
     .countdown {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 900; color: #fff;
-      text-shadow: 0 6px 24px rgba(0,0,0,0.8); pointer-events: none; z-index: 30;
+      font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900; color: #fff;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.85); pointer-events: none; z-index: 30; text-align: center; padding: 16px;
     }
     .touch-ui {
       position: fixed; inset: auto 0 16px 0; display: flex; justify-content: space-between; align-items: flex-end;
@@ -84,7 +82,7 @@
 <body>
   <div class="screen menu" id="menuScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--muted)">2.5D Trapezoidal</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--muted)">2.5D Livre</small></h1>
       <div class="row">
         <span class="pill" id="eloPill">Elo SA: 1200</span>
         <select id="regionSelect">
@@ -105,54 +103,44 @@
       <button class="active" data-tab="play">Jogar</button>
       <button data-tab="char">Selecionar Personagem</button>
       <button data-tab="stats">Rankings & Stats</button>
-      <button data-tab="cups">Torneios</button>
       <button data-tab="cfg">Configurações</button>
     </div>
 
-    <!-- ABA 1: JOGAR -->
     <div class="card" id="tab-play">
-      <strong>Escolha o modo de partida</strong>
+      <strong>Escolha o modo</strong>
       <div class="modes" id="modeGrid">
-        <button class="mode-card active" data-mode="Casual"><strong>Casual</strong><br><small style="color:var(--muted)">Sem impacto no Elo • 3:00 ou +3 gols</small></button>
-        <button class="mode-card" data-mode="Sala Aberta"><strong>Sala Aberta</strong><br><small style="color:var(--muted)">Rotação rápida • convite/lobby leve</small></button>
-        <button class="mode-card" data-mode="Competitivo"><strong>Competitivo</strong><br><small style="color:var(--muted)">Elo regional + prorrogação 0:30</small></button>
-        <button class="mode-card" data-mode="Torneio"><strong>Torneio</strong><br><small style="color:var(--muted)">Chave mata-mata • horário fixo</small></button>
+        <button class="mode-card active" data-mode="Casual"><strong>Casual</strong><br><small style="color:var(--muted)">3:00 ou +3 gols • sem prorrogação • sem Elo</small></button>
+        <button class="mode-card" data-mode="Sala Aberta"><strong>Sala Aberta</strong><br><small style="color:var(--muted)">2:00 rápido • sem prorrogação • rotação</small></button>
+        <button class="mode-card" data-mode="Competitivo"><strong>Competitivo</strong><br><small style="color:var(--muted)">3:00 ou +3 gols • prorrogação 0:30 • Elo</small></button>
+        <button class="mode-card" data-mode="Torneio"><strong>Torneio</strong><br><small style="color:var(--muted)">Mata-mata local (3 fases) • prorrogação 0:30</small></button>
       </div>
+      <p id="tourneyInfo" style="font-size:0.82rem;color:var(--accent-2);margin:10px 0 0;">Fase do Torneio: Quartas (1/3)</p>
     </div>
 
-    <!-- ABA 2: SELECIONAR PERSONAGEM -->
     <div class="card hidden" id="tab-char">
-      <strong>Personagem travado na partida (você ataca para cima; adversário para baixo)</strong>
+      <strong>Personagem (posição livre: qualquer um pode atacar ou defender)</strong>
       <div class="chars" id="charGrid"></div>
     </div>
 
-    <!-- ABA 3: RANKINGS & STATS (estilo sala competitiva) -->
     <div class="card hidden" id="tab-stats">
       <div class="row" style="justify-content:space-between;">
-        <strong>Estatísticas da Sala • Temporada S1</strong>
-        <div class="subtabs row" style="gap:6px;">
-          <button class="active" data-stat="pts">Pontos</button>
-          <button data-stat="goals">Gols</button>
-          <button data-stat="cs">Clean Sheets</button>
-          <button data-stat="matches">Partidas</button>
+        <strong>Estatísticas da Sala • Local (pronto p/ API)</strong>
+        <div class="row" style="gap:6px;">
+          <div class="subtabs row" style="gap:6px;">
+            <button class="active" data-stat="pts">Pontos</button>
+            <button data-stat="goals">Gols</button>
+            <button data-stat="shots">Chutes</button>
+            <button data-stat="tackles">Slides</button>
+          </div>
+          <button id="exportStatsBtn">Exportar JSON</button>
         </div>
       </div>
       <table>
-        <thead><tr><th>#</th><th>Jogador</th><th>J</th><th>V</th><th>G</th><th>A</th><th>CS</th><th>Winrate</th><th>Pts</th></tr></thead>
+        <thead><tr><th>#</th><th>Jogador</th><th>J</th><th>V</th><th>G</th><th>Chutes</th><th>Slides</th><th>CS</th><th>Pts</th></tr></thead>
         <tbody id="statsBody"></tbody>
       </table>
     </div>
 
-    <!-- ABA 4: TORNEIOS -->
-    <div class="card hidden" id="tab-cups">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Copa Semanal Regional (Mata-Mata)</strong>
-        <button class="primary" id="joinCupBtn">Inscrever-se</button>
-      </div>
-      <p id="cupStatus" style="font-size:0.85rem;color:var(--muted);margin:8px 0 0;">Status: não inscrito • Próxima rodada: Quinta 20:00 (SA)</p>
-    </div>
-
-    <!-- ABA 5: CONFIGURAÇÕES -->
     <div class="card hidden" id="tab-cfg">
       <strong>Configurações</strong>
       <div class="row" style="margin-top:8px;">
@@ -191,29 +179,38 @@
 <script>
 const PACE = 0.70;
 const ROSTER = [
-  { id: "kai",   name: "Kai",   role: "Ponta / Drible",   hair: "#facc15", shirt: "#0ea5e9", r: 16, spd: 3.85*PACE, dSpd: 3.35*PACE, kick: 10.6*PACE, slide: 7.2*PACE, slideReach: 74,  rec: 10, cd: 62 },
-  { id: "bruno", name: "Bruno", role: "Zagueiro / Slide", hair: "#334155", shirt: "#1d4ed8", r: 20, spd: 3.15*PACE, dSpd: 2.75*PACE, kick: 12.2*PACE, slide: 8.7*PACE, slideReach: 102, rec: 8,  cd: 54 },
-  { id: "sol",   name: "Sol",   role: "Armadora / Passe", hair: "#ec4899", shirt: "#8b5cf6", r: 16, spd: 3.55*PACE, dSpd: 3.30*PACE, kick: 11.2*PACE, slide: 7.0*PACE, slideReach: 70,  rec: 10, cd: 64 },
-  { id: "tadeu", name: "Tadeu", role: "Pivô / Finaliza",  hair: "#b45309", shirt: "#ea580c", r: 21, spd: 3.05*PACE, dSpd: 2.65*PACE, kick: 13.6*PACE, slide: 7.6*PACE, slideReach: 84,  rec: 12, cd: 70 },
-  { id: "leo",   name: "Leo",   role: "Coringa / Ritmo",  hair: "#e2e8f0", shirt: "#10b981", r: 17, spd: 3.45*PACE, dSpd: 3.05*PACE, kick: 11.7*PACE, slide: 7.8*PACE, slideReach: 88,  rec: 10, cd: 60 }
+  { id: "kai",   name: "Kai",   hair: "#facc15", shirt: "#0ea5e9", r: 16, spd: 3.85*PACE, dSpd: 3.35*PACE, kick: 10.6*PACE, slide: 7.2*PACE, rec: 10, cd: 62 },
+  { id: "bruno", name: "Bruno", hair: "#334155", shirt: "#1d4ed8", r: 19, spd: 3.25*PACE, dSpd: 2.85*PACE, kick: 12.2*PACE, slide: 8.5*PACE, rec: 8,  cd: 54 },
+  { id: "sol",   name: "Sol",   hair: "#ec4899", shirt: "#8b5cf6", r: 16, spd: 3.55*PACE, dSpd: 3.30*PACE, kick: 11.2*PACE, slide: 7.0*PACE, rec: 10, cd: 64 },
+  { id: "tadeu", name: "Tadeu", hair: "#b45309", shirt: "#ea580c", r: 20, spd: 3.15*PACE, dSpd: 2.75*PACE, kick: 13.4*PACE, slide: 7.6*PACE, rec: 12, cd: 70 },
+  { id: "leo",   name: "Leo",   hair: "#e2e8f0", shirt: "#10b981", r: 17, spd: 3.45*PACE, dSpd: 3.05*PACE, kick: 11.7*PACE, slide: 7.8*PACE, rec: 10, cd: 60 }
 ];
-const FORMATS = { "3v3": { n: 3, w: 560, h: 900, goal: 150, bevel: 24 }, "4v4": { n: 4, w: 620, h: 1000, goal: 165, bevel: 28 }, "5v5": { n: 5, w: 680, h: 1100, goal: 180, bevel: 32 } };
+// Dimensões menos retangulares (mais próximas de campo reduzido)
+const FORMATS = {
+  "3v3": { n: 3, w: 620, h: 740, goal: 156 },
+  "4v4": { n: 4, w: 680, h: 820, goal: 170 },
+  "5v5": { n: 5, w: 740, h: 900, goal: 184 }
+};
+const TOURNEY_STAGES = ["Quartas (1/3)", "Semifinal (2/3)", "Final (3/3)"];
 
-let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", region = "SA", statTab = "pts";
+let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", region = "SA", statTab = "pts", tourneyStage = 0;
 let eloByRegion = { SA: 1200, EU: 1200, NA: 1200 };
 let cfg = { camMode: "ball", zoom: 1.0, vol: 0.7, joy: "normal" };
-let leaderboard = [
-  { name: "Lipon_BR", j: 42, v: 31, g: 48, a: 19, cs: 9, pts: 1120 },
-  { name: "Sosa_SA",  j: 38, v: 26, g: 22, a: 27, cs: 12, pts: 980 },
-  { name: "Você",     j: 0,  v: 0,  g: 0,  a: 0,  cs: 0,  pts: 400, me: true },
-  { name: "Nando9",   j: 29, v: 15, g: 19, a: 11, cs: 4,  pts: 640 }
+
+const STORAGE_KEY = "arena_draft_stats_v1";
+let leaderboard = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [
+  { name: "Lipon_BR", j: 42, v: 31, g: 48, shots: 140, tackles: 64, cs: 9, pts: 1120 },
+  { name: "Sosa_SA",  j: 38, v: 26, g: 22, shots: 95,  tackles: 88, cs: 12, pts: 980 },
+  { name: "Você",     j: 0,  v: 0,  g: 0,  shots: 0,   tackles: 0,  cs: 0, pts: 400, me: true },
+  { name: "Nando9",   j: 29, v: 15, g: 19, shots: 74,  tackles: 41, cs: 4, pts: 640 }
 ];
+function saveStats() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leaderboard)); } catch {} }
 
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["play", "char", "stats", "cups", "cfg"].forEach(k => document.getElementById("tab-" + k).classList.toggle("hidden", k !== btn.dataset.tab));
+    ["play", "char", "stats", "cfg"].forEach(k => document.getElementById("tab-" + k).classList.toggle("hidden", k !== btn.dataset.tab));
     if (btn.dataset.tab === "stats") renderStats();
   };
 });
@@ -229,26 +226,26 @@ document.querySelectorAll(".subtabs button").forEach(btn => {
     btn.classList.add("active"); statTab = btn.dataset.stat; renderStats();
   };
 });
-document.getElementById("joinCupBtn").onclick = () => {
-  document.getElementById("cupStatus").textContent = `Status: inscrito (${mode === "Torneio" ? "Chave confirmada" : "Reserva"}) • Servidor ${region}`;
+document.getElementById("exportStatsBtn").onclick = () => {
+  const blob = new Blob([JSON.stringify({ region, elo: eloByRegion[region], leaderboard }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-stats.json"; a.click();
 };
 
 function renderStats() {
-  const key = statTab === "goals" ? "g" : statTab === "cs" ? "cs" : statTab === "matches" ? "j" : "pts";
+  const map = { pts: "pts", goals: "g", shots: "shots", tackles: "tackles" };
+  const key = map[statTab] || "pts";
   const rows = [...leaderboard].sort((a,b) => b[key] - a[key]);
-  document.getElementById("statsBody").innerHTML = rows.map((r, i) => {
-    const wr = r.j ? ((r.v / r.j) * 100).toFixed(1) + "%" : "0.0%";
-    return `<tr style="${r.me ? "background:rgba(34,197,94,0.14);font-weight:700;" : ""}">
+  document.getElementById("statsBody").innerHTML = rows.map((r, i) => `
+    <tr style="${r.me ? "background:rgba(34,197,94,0.14);font-weight:700;" : ""}">
       <td>${i+1}</td><td>${r.name} ${r.me ? '<span class="badge">VOCÊ</span>' : ""}</td>
-      <td>${r.j}</td><td>${r.v}</td><td>${r.g}</td><td>${r.a}</td><td>${r.cs}</td><td>${wr}</td><td>${r.pts}</td>
-    </tr>`;
-  }).join("");
+      <td>${r.j}</td><td>${r.v}</td><td>${r.g}</td><td>${r.shots}</td><td>${r.tackles}</td><td>${r.cs}</td><td>${r.pts}</td>
+    </tr>
+  `).join("");
 }
-
 function updateEloPill() { document.getElementById("eloPill").textContent = `Elo ${region}: ${eloByRegion[region]}`; }
 const charGrid = document.getElementById("charGrid");
 function renderChars() {
-  charGrid.innerHTML = ROSTER.map(c => `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><div class="stat-line"><span>Vel</span><strong>${Math.round(c.spd*34)}</strong></div><div class="stat-line"><span>Chute</span><strong>${Math.round(c.kick*10)}</strong></div><div class="stat-line"><span>Slide</span><strong>${c.slideReach}px</strong></div></button>`).join("");
+  charGrid.innerHTML = ROSTER.map(c => `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-name">${c.name}</div></button>`).join("");
   charGrid.querySelectorAll(".char-card").forEach(el => el.onclick = () => { selectedChar = el.dataset.id; renderChars(); });
 }
 renderChars(); updateEloPill();
@@ -295,71 +292,100 @@ bindBtn("btnLob", ()=>{input.lob=true; input.kickBuf=8;},()=>input.lob=false);
 bindBtn("btnSlide",()=>{input.slideBuf=10;});
 
 const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
-let players = [], ball = {}, score = { blue: 0, red: 0 }, userGoals = 0, timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalLock = 0;
+let players = [], ball = {}, score = { blue: 0, red: 0 }, matchStats = { g: 0, shots: 0, tackles: 0 };
+let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalLock = 0, countdownTimer = null;
 
 function fieldRect() {
   const f = FORMATS[lockedFormat];
-  return { x: -f.w/2, y: -f.h/2, w: f.w, h: f.h, goal: f.goal, bevel: f.bevel, n: f.n };
+  return { x: -f.w/2, y: -f.h/2, w: f.w, h: f.h, goal: f.goal, n: f.n };
 }
-
 function project25D(x, y, z = 0) {
   const f = fieldRect();
-  const t = Math.max(0, Math.min(1, (y - f.y) / f.h)); // 0 no topo, 1 na base
-  const taper = 0.74 + t * 0.34; // foreshortening trapezoidal sutil
+  const t = Math.max(0, Math.min(1, (y - f.y) / f.h));
+  const taper = 0.62 + t * 0.54; // perspectiva trapezoidal mais evidente
   const sx = x * taper;
-  const sy = (y - cam.y) * 0.78 - z * 0.85;
+  const sy = (y - cam.y) * 0.72 - z * 0.85;
   return { x: canvas.width/2 + sx * cfg.zoom, y: canvas.height/2 + sy * cfg.zoom, scale: taper * cfg.zoom };
 }
 
+function updateHud() {
+  const mins = String(Math.floor(timeLeft/60)).padStart(2,"0"), secs = String(Math.floor(timeLeft%60)).padStart(2,"0");
+  document.getElementById("hudScore").textContent = `AZUL ${score.blue} x ${score.red} VERM`;
+  const clk = document.getElementById("hudClock");
+  clk.textContent = `${overtime?"PRO ":""}${mins}:${secs} • ${mode.toUpperCase()}`;
+  clk.classList.toggle("ot", overtime);
+}
+
 function spawnPositions(keepScore) {
-  if (!keepScore) { score = { blue: 0, red: 0 }; userGoals = 0; timeLeft = 180; overtime = false; matchEnded = false; }
+  if (!keepScore) {
+    score = { blue: 0, red: 0 };
+    matchStats = { g: 0, shots: 0, tackles: 0 };
+    timeLeft = mode === "Sala Aberta" ? 120 : 180;
+    overtime = false; matchEnded = false;
+    updateHud();
+  }
   const f = fieldRect();
-  ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 10, owner: null };
+  ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 10, owner: null, lastTouchTeam: null };
   players = [];
   for (let i = 0; i < f.n; i++) {
     const lane = (i + 1) / (f.n + 1), xx = f.x + f.w * lane;
     const bSpec = i === 0 ? ROSTER.find(x => x.id === selectedChar) : ROSTER[(i + 1) % ROSTER.length];
-    const by = f.y + f.h * (i === 0 ? 0.66 : 0.78);
-    players.push({ team: "blue", isUser: i===0, spec: bSpec, lane, homeX: xx, homeY: by, x: xx, y: by, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: -1, touchLock: 0, botPassCd: 0, stride: 0 });
+    const by = f.y + f.h * (i === 0 ? 0.65 : 0.78);
+    players.push({ team: "blue", isUser: i===0, spec: bSpec, slot: i, x: xx, y: by, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: -1, touchLock: 0, botPassCd: 0, stride: 0 });
     const rSpec = ROSTER[(i + 2) % ROSTER.length];
-    const ry = f.y + f.h * (i === 0 ? 0.34 : 0.22);
-    players.push({ team: "red", isUser: false, spec: rSpec, lane, homeX: xx, homeY: ry, x: xx, y: ry, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: 1, touchLock: 0, botPassCd: 0, stride: 0 });
+    const ry = f.y + f.h * (i === 0 ? 0.35 : 0.22);
+    players.push({ team: "red", isUser: false, spec: rSpec, slot: i, x: xx, y: ry, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: 1, touchLock: 0, botPassCd: 0, stride: 0 });
   }
-  cam.x = 0; cam.y = 40;
+  cam.x = 0; cam.y = 30;
 }
 
+function clearCountdown() { if (countdownTimer) { clearInterval(countdownTimer); clearTimeout(countdownTimer); countdownTimer = null; } }
 function startCountdown(label, cb) {
+  clearCountdown();
   const el = document.getElementById("countdown");
-  if (label) { el.textContent = label; el.classList.remove("hidden"); sfx("whistle"); setTimeout(()=>{el.classList.add("hidden");cb?.();},1050); return; }
+  if (label) { el.textContent = label; el.classList.remove("hidden"); sfx("whistle"); countdownTimer = setTimeout(()=>{ el.classList.add("hidden"); cb?.(); }, 1050); return; }
   let n = 3; el.textContent = n; el.classList.remove("hidden"); sfx("whistle");
-  const iv = setInterval(() => { n--; if (n>0) el.textContent=n; else if (n===0) el.textContent="VALENDO!"; else { clearInterval(iv); el.classList.add("hidden"); cb?.(); } }, 550);
+  countdownTimer = setInterval(() => { n--; if (n>0) el.textContent=n; else if (n===0) el.textContent="VALENDO!"; else { clearCountdown(); el.classList.add("hidden"); cb?.(); } }, 550);
 }
 
 function finishMatch(reason) {
   if (matchEnded) return; matchEnded = true; running = false; sfx("whistle");
   const win = score.blue > score.red, draw = score.blue === score.red;
-  if (mode === "Competitivo" || mode === "Torneio") {
-    const delta = win ? 18 : draw ? 3 : -14;
-    eloByRegion[region] = Math.max(800, eloByRegion[region] + delta); updateEloPill();
+  if (mode === "Competitivo") {
+    eloByRegion[region] = Math.max(800, eloByRegion[region] + (win ? 18 : draw ? 3 : -14)); updateEloPill();
+  }
+  if (mode === "Torneio") {
+    if (win && tourneyStage < 2) tourneyStage++;
+    else if (!win) tourneyStage = 0;
+    document.getElementById("tourneyInfo").textContent = `Fase do Torneio: ${TOURNEY_STAGES[tourneyStage]}`;
   }
   const me = leaderboard.find(x => x.me);
   if (me) {
-    me.j += 1; if (win) me.v += 1; me.g += userGoals;
+    me.j += 1; if (win) me.v += 1; me.g += matchStats.g; me.shots += matchStats.shots; me.tackles += matchStats.tackles;
     if (score.red === 0) me.cs += 1;
     me.pts += win ? 35 : draw ? 15 : 8;
+    saveStats();
   }
-  const el = document.getElementById("countdown");
-  el.textContent = reason || (win ? "VITÓRIA!" : draw ? "EMPATE" : "DERROTA");
-  el.classList.remove("hidden"); setTimeout(()=>el.classList.add("hidden"),2000);
+  startCountdown(reason || (win ? "VITÓRIA!" : draw ? "EMPATE" : "DERROTA"));
 }
 
 function onGoalScored(team) {
   if (goalLock > 0) return; goalLock = 45;
-  if (team === "blue") { score.blue++; if (ball.owner?.isUser) userGoals++; } else score.red++;
-  sfx("goal"); running = false;
+  if (team === "blue") { score.blue++; if (ball.lastTouchTeam === "blue") matchStats.g++; }
+  else score.red++;
+  updateHud(); sfx("goal"); running = false;
   if (Math.abs(score.blue - score.red) >= 3 || overtime) { finishMatch(score.blue > score.red ? "VITÓRIA (+3)" : "DERROTA (-3)"); return; }
   spawnPositions(true);
   startCountdown(team === "blue" ? "GOL AZUL!" : "GOL VERMELHO!", () => { goalLock = 0; running = true; });
+}
+
+function kickToward(p, targetX, targetY, isLob, isShot) {
+  const ang = Math.atan2(targetY - p.y, targetX - p.x);
+  const power = p.spec.kick * (isLob ? 0.92 : isShot ? 1.12 : 0.95);
+  ball.vx = Math.cos(ang) * power; ball.vy = Math.sin(ang) * power; ball.vz = isLob ? 6.8 : 1.2;
+  ball.lastTouchTeam = p.team;
+  if (p.isUser) matchStats.shots++;
+  p.touchLock = 18; ball.owner = null; sfx("kick");
 }
 
 function step() {
@@ -368,7 +394,8 @@ function step() {
   if (!running) return;
   timeLeft = Math.max(0, timeLeft - 1/60);
   if (timeLeft === 0) {
-    if (!overtime && score.blue === score.red) { overtime = true; timeLeft = 30; running = false; startCountdown("PRORROGAÇÃO 0:30", ()=>running=true); return; }
+    const allowOt = mode === "Competitivo" || mode === "Torneio";
+    if (allowOt && !overtime && score.blue === score.red) { overtime = true; timeLeft = 30; running = false; startCountdown("PRORROGAÇÃO 0:30", ()=>running=true); return; }
     finishMatch(); return;
   }
   if (input.slideBuf>0) input.slideBuf--; if (input.kickBuf>0) input.kickBuf--;
@@ -381,22 +408,34 @@ function step() {
       if (keys["KeyA"]||keys["ArrowLeft"]) dx -= 1; if (keys["KeyD"]||keys["ArrowRight"]) dx += 1;
       if (Math.hypot(input.dx,input.dy)>0.08) { dx=input.dx; dy=input.dy; }
       const m = Math.hypot(dx,dy); if (m>0.05) { p.dirX=dx/m; p.dirY=dy/m; }
-      if (input.slideBuf>0 && p.cd===0 && p.slide===0 && p.rec===0) { p.slide=15; p.rec=p.spec.rec; p.cd=p.spec.cd; input.slideBuf=0; p.vx=p.dirX*p.spec.slide; p.vy=p.dirY*p.spec.slide; }
+      if (input.slideBuf>0 && p.cd===0 && p.slide===0 && p.rec===0) {
+        p.slide=15; p.rec=p.spec.rec; p.cd=p.spec.cd; input.slideBuf=0; p.vx=p.dirX*p.spec.slide; p.vy=p.dirY*p.spec.slide;
+        matchStats.tackles++;
+      }
     } else {
-      const bots = players.filter(o => o.team===p.team && !o.isUser);
-      const presser = bots.sort((a,b)=>Math.hypot(ball.x-a.x,ball.y-a.y)-Math.hypot(ball.x-b.x,ball.y-b.y))[0];
-      const attackGoalY = p.team==="blue" ? f.y : f.y+f.h;
-      let tx = p.homeX, ty = p.homeY;
-      if (p===presser && Math.hypot(ball.x-p.x,ball.y-p.y)<250) {
-        const angG = Math.atan2(attackGoalY-ball.y, -ball.x);
-        tx = ball.x - Math.cos(angG)*26; ty = ball.y - Math.sin(angG)*26;
+      // IA livre (sem posições fixas): cerco, apoio e cobertura
+      const mates = players.filter(o => o.team===p.team && !o.isUser);
+      const presser = mates.sort((a,b)=>Math.hypot(ball.x-a.x,ball.y-a.y)-Math.hypot(ball.x-b.x,ball.y-b.y))[0];
+      const ownGoalY = p.team==="blue" ? f.y+f.h : f.y;
+      const atkGoalY = p.team==="blue" ? f.y : f.y+f.h;
+      let tx = ball.x, ty = ball.y;
+
+      if (p === presser) {
+        const angOwn = Math.atan2(ownGoalY - ball.y, -ball.x);
+        tx = ball.x + Math.cos(angOwn)*22; ty = ball.y + Math.sin(angOwn)*22;
+      } else if (p.slot % 2 === 1) {
+        // Apoio em faixa aberta para receber passe
+        const side = ball.x > 0 ? -1 : 1;
+        tx = side * f.w * 0.34;
+        ty = Math.max(f.y+80, Math.min(f.y+f.h-80, ball.y + (atkGoalY - ball.y)*0.22));
       } else {
-        const wide = f.x + f.w*(p.lane<0.5?0.18:0.82) + Math.sin(timeLeft*0.9+p.lane*9)*20;
-        tx = Math.max(f.x+60, Math.min(f.x+f.w-60, wide));
-        ty = Math.max(f.y+90, Math.min(f.y+f.h-90, p.homeY + ball.y*0.22));
+        // Cobertura atrás da bola
+        tx = ball.x * 0.5;
+        ty = Math.max(f.y+90, Math.min(f.y+f.h-90, ball.y + (ownGoalY - ball.y)*0.32));
       }
       const ang = Math.atan2(ty-p.y, tx-p.x); dx=Math.cos(ang)*0.52; dy=Math.sin(ang)*0.52; p.dirX=Math.cos(ang); p.dirY=Math.sin(ang);
     }
+
     const maxS = ball.owner===p ? p.spec.dSpd : p.spec.spd;
     if (p.slide===0 && p.rec===0) { p.vx=p.vx*0.82+dx*maxS*0.26; p.vy=p.vy*0.82+dy*maxS*0.26; }
     else if (p.rec>0 && p.slide===0) { p.vx*=0.85; p.vy*=0.85; }
@@ -404,7 +443,9 @@ function step() {
     p.y = Math.max(f.y+p.spec.r, Math.min(f.y+f.h-p.spec.r, p.y+p.vy));
     p.stride += Math.hypot(p.vx,p.vy)*0.13;
 
-    if (!ball.owner && p.touchLock===0 && ball.z<18 && Math.hypot(ball.x-p.x,ball.y-p.y)<p.spec.r+ball.r+6) { ball.owner=p; p.botPassCd=34; sfx("touch"); }
+    if (!ball.owner && p.touchLock===0 && ball.z<18 && Math.hypot(ball.x-p.x,ball.y-p.y)<p.spec.r+ball.r+6) {
+      ball.owner=p; ball.lastTouchTeam=p.team; p.botPassCd=34; sfx("touch");
+    }
     if (ball.owner===p) {
       const side = Math.sin(p.stride)*5;
       ball.x = p.x + p.dirX*(p.spec.r+ball.r*0.5) - p.dirY*side;
@@ -413,32 +454,43 @@ function step() {
       if (p.isUser) {
         if (keys["Space"]||keys["KeyQ"]||input.kick||input.lob||input.kickBuf>0) {
           const isLob = keys["KeyQ"]||input.lob;
-          const ang = Math.hypot(input.dx,input.dy)>0.2 ? Math.atan2(input.dy,input.dx) : Math.atan2(p.dirY,p.dirX);
-          ball.vx=Math.cos(ang)*p.spec.kick*(isLob?0.94:1.08); ball.vy=Math.sin(ang)*p.spec.kick*(isLob?0.94:1.08); ball.vz=isLob?6.8:1.2;
-          p.touchLock=18; ball.owner=null; input.kickBuf=0; sfx("kick");
+          const aimX = Math.hypot(input.dx,input.dy)>0.2 ? p.x+input.dx*180 : 0;
+          const aimY = Math.hypot(input.dx,input.dy)>0.2 ? p.y+input.dy*180 : f.y;
+          kickToward(p, aimX, aimY, isLob, true); input.kickBuf=0;
         }
       } else if (p.botPassCd===0) {
-        const goalY = p.team==="blue"?f.y:f.y+f.h;
-        const mates = players.filter(o=>o.team===p.team && o!==p);
-        const mate = mates.sort((a,b)=>Math.abs(goalY-a.y)-Math.abs(goalY-b.y))[0];
-        const ang = Math.abs(goalY-p.y)<220 ? Math.atan2(goalY-p.y,-p.x) : Math.atan2(mate.y-p.y,mate.x-p.x);
-        ball.vx=Math.cos(ang)*p.spec.kick*0.95; ball.vy=Math.sin(ang)*p.spec.kick*0.95; ball.vz=1.2;
-        p.touchLock=18; ball.owner=null; sfx("kick");
+        const atkGoalY = p.team==="blue" ? f.y : f.y+f.h;
+        const mates = players.filter(o => o.team===p.team && o!==p);
+        const mate = mates.sort((a,b)=>Math.abs(atkGoalY-a.y)-Math.abs(atkGoalY-b.y))[0];
+        if (Math.abs(atkGoalY-p.y) < 230 || !mate) kickToward(p, 0, atkGoalY, false, true);
+        else kickToward(p, mate.x, mate.y, false, false);
       }
     }
   }
 
-  for (let pass=0; pass<2; pass++) {
-    for (let i=0; i<players.length; i++) for (let j=i+1; j<players.length; j++) {
-      const a=players[i], b=players[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.001, minD=a.spec.r+b.spec.r;
-      if (d<minD) { const nx=dx/d, ny=dy/d, push=(minD-d)*0.5; a.x-=nx*push; a.y-=ny*push; b.x+=nx*push; b.y+=ny*push; }
+  // Colisão com amortecimento (evita arrastar o adversário)
+  for (let i=0; i<players.length; i++) for (let j=i+1; j<players.length; j++) {
+    const a=players[i], b=players[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.001, minD=a.spec.r+b.spec.r;
+    if (d<minD) {
+      const nx=dx/d, ny=dy/d, push=Math.min(4.5, (minD-d)*0.45);
+      a.x-=nx*push; a.y-=ny*push; b.x+=nx*push; b.y+=ny*push;
+      if (a.team!==b.team && (a.slide>0 || b.slide>0)) {
+        const tackler=a.slide>0?a:b, victim=a.slide>0?b:a;
+        victim.rec=Math.max(victim.rec,16);
+        if (ball.owner===victim) { ball.owner=null; ball.vx=tackler.dirX*4; ball.vy=tackler.dirY*4; }
+      }
     }
   }
 
   if (!ball.owner) {
     for (const p of players) {
       const dx=ball.x-p.x, dy=ball.y-p.y, d=Math.hypot(dx,dy)||0.001, minD=p.spec.r+ball.r;
-      if (d<minD && ball.z<20) { const nx=dx/d, ny=dy/d; ball.x=p.x+nx*(minD+1); ball.y=p.y+ny*(minD+1); ball.vx=nx*4.2+p.vx*0.35; ball.vy=ny*4.2+p.vy*0.35; sfx("touch"); }
+      if (d<minD && ball.z<20) {
+        const nx=dx/d, ny=dy/d;
+        ball.x=p.x+nx*(minD+1); ball.y=p.y+ny*(minD+1);
+        ball.vx=nx*3.4+p.vx*0.25; ball.vy=ny*3.4+p.vy*0.25;
+        ball.lastTouchTeam=p.team; sfx("touch");
+      }
     }
     ball.x+=ball.vx; ball.y+=ball.vy; ball.vx*=0.986; ball.vy*=0.986;
     ball.z=Math.max(0,ball.z+ball.vz); ball.vz=ball.z>0?ball.vz-0.42:0;
@@ -452,13 +504,13 @@ function step() {
 
   const user = players.find(p=>p.isUser);
   const base = cfg.camMode==="player"&&user ? user : ball;
-  cam.y += (Math.max(-220, Math.min(220, base.y - 40)) - cam.y) * 0.09;
+  cam.y += (Math.max(-180, Math.min(180, base.y - 30)) - cam.y) * 0.09;
+  updateHud();
+}
 
-  const mins=String(Math.floor(timeLeft/60)).padStart(2,"0"), secs=String(Math.floor(timeLeft%60)).padStart(2,"0");
-  document.getElementById("hudScore").textContent = `AZUL ${score.blue} x ${score.red} VERM`;
-  const clk = document.getElementById("hudClock");
-  clk.textContent = `${overtime?"PRO ":""}${mins}:${secs} • ${mode.toUpperCase()}`;
-  clk.classList.toggle("ot", overtime);
+function drawSeg(x1,y1,x2,y2,color="rgba(255,255,255,0.85)",w=3) {
+  const a=project25D(x1,y1), b=project25D(x2,y2);
+  ctx.strokeStyle=color; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
 }
 
 function draw() {
@@ -466,52 +518,45 @@ function draw() {
     const f = fieldRect();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Trapézio 2.5D do gramado
-    const tl = project25D(f.x, f.y), tr = project25D(f.x+f.w, f.y);
-    const br = project25D(f.x+f.w, f.y+f.h), bl = project25D(f.x, f.y+f.h);
+    const tl=project25D(f.x,f.y), tr=project25D(f.x+f.w,f.y), br=project25D(f.x+f.w,f.y+f.h), bl=project25D(f.x,f.y+f.h);
     ctx.beginPath(); ctx.moveTo(tl.x,tl.y); ctx.lineTo(tr.x,tr.y); ctx.lineTo(br.x,br.y); ctx.lineTo(bl.x,bl.y); ctx.closePath();
-    ctx.fillStyle = "#15803d"; ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle="#15803d"; ctx.fill();
 
-    const ml = project25D(f.x, 0), mr = project25D(f.x+f.w, 0);
-    ctx.beginPath(); ctx.moveTo(ml.x,ml.y); ctx.lineTo(mr.x,mr.y); ctx.stroke();
-
-    const gl1 = project25D(-f.goal/2, f.y), gl2 = project25D(f.goal/2, f.y);
-    ctx.strokeStyle = "#f87171"; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(gl1.x,gl1.y); ctx.lineTo(gl2.x,gl2.y); ctx.stroke();
-    const gb1 = project25D(-f.goal/2, f.y+f.h), gb2 = project25D(f.goal/2, f.y+f.h);
-    ctx.strokeStyle = "#38bdf8"; ctx.beginPath(); ctx.moveTo(gb1.x,gb1.y); ctx.lineTo(gb2.x,gb2.y); ctx.stroke();
+    // Linhas de futebol clássico
+    drawSeg(f.x,f.y,f.x+f.w,f.y); drawSeg(f.x+f.w,f.y,f.x+f.w,f.y+f.h); drawSeg(f.x+f.w,f.y+f.h,f.x,f.y+f.h); drawSeg(f.x,f.y+f.h,f.x,f.y);
+    drawSeg(f.x,0,f.x+f.w,0);
+    const boxW=f.goal*1.55, boxH=f.h*0.17;
+    drawSeg(-boxW/2,f.y,boxW/2,f.y); drawSeg(-boxW/2,f.y,-boxW/2,f.y+boxH); drawSeg(boxW/2,f.y,boxW/2,f.y+boxH); drawSeg(-boxW/2,f.y+boxH,boxW/2,f.y+boxH);
+    drawSeg(-boxW/2,f.y+f.h,boxW/2,f.y+f.h); drawSeg(-boxW/2,f.y+f.h,-boxW/2,f.y+f.h-boxH); drawSeg(boxW/2,f.y+f.h,boxW/2,f.y+f.h-boxH); drawSeg(-boxW/2,f.y+f.h-boxH,boxW/2,f.y+f.h-boxH);
+    drawSeg(-f.goal/2,f.y,f.goal/2,f.y,"#f87171",6);
+    drawSeg(-f.goal/2,f.y+f.h,f.goal/2,f.y+f.h,"#38bdf8",6);
 
     const items = [...players.map(p=>({k:"p",y:p.y,o:p})), {k:"b",y:ball.y,o:ball}].sort((a,b)=>a.y-b.y);
     for (const it of items) {
       if (it.k === "p") {
-        const p = it.o, pt = project25D(p.x, p.y, 0), s = pt.scale;
-        const shirt = p.team==="blue" ? p.spec.shirt : "#dc2626";
-        ctx.beginPath(); ctx.ellipse(pt.x, pt.y+3*s, p.spec.r*s, p.spec.r*0.5*s, 0, 0, Math.PI*2);
-        ctx.fillStyle = "rgba(0,0,0,0.35)"; ctx.fill();
+        const p=it.o, pt=project25D(p.x,p.y,0), s=pt.scale, shirt=p.team==="blue"?p.spec.shirt:"#dc2626";
+        ctx.beginPath(); ctx.ellipse(pt.x,pt.y+3*s,p.spec.r*s,p.spec.r*0.5*s,0,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill();
         if (p.isUser) { ctx.strokeStyle="#facc15"; ctx.lineWidth=2.4; ctx.stroke(); }
-
-        const swing = Math.sin(p.stride)*8*s;
+        const swing=Math.sin(p.stride)*8*s;
         ctx.strokeStyle="#0f172a"; ctx.lineWidth=4*s;
         ctx.beginPath(); ctx.moveTo(pt.x-5*s,pt.y-10*s); ctx.lineTo(pt.x-5*s+p.dirX*swing,pt.y+2*s); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(pt.x+5*s,pt.y-10*s); ctx.lineTo(pt.x+5*s-p.dirX*swing,pt.y+2*s); ctx.stroke();
-
-        ctx.fillStyle = shirt; ctx.fillRect(pt.x-10*s, pt.y-25*s, 20*s, 15*s);
+        ctx.fillStyle=shirt; ctx.fillRect(pt.x-10*s,pt.y-25*s,20*s,15*s);
         ctx.strokeStyle="#fde68a"; ctx.lineWidth=3*s;
         ctx.beginPath(); ctx.moveTo(pt.x-10*s,pt.y-21*s); ctx.lineTo(pt.x-15*s,pt.y-13*s-swing*0.3); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(pt.x+10*s,pt.y-21*s); ctx.lineTo(pt.x+15*s,pt.y-13*s+swing*0.3); ctx.stroke();
-
-        ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x, pt.y-32*s, 7.5*s, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle=p.spec.hair; ctx.beginPath(); ctx.arc(pt.x, pt.y-34*s, 7.3*s, Math.PI, 0); ctx.fill();
+        ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-32*s,7.5*s,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle=p.spec.hair; ctx.beginPath(); ctx.arc(pt.x,pt.y-34*s,7.3*s,Math.PI,0); ctx.fill();
       } else {
-        const b = it.o, pt = project25D(b.x, b.y, b.z), rr = (b.r + b.z*0.1)*pt.scale;
-        const grad = ctx.createRadialGradient(pt.x-rr*0.3, pt.y-rr*0.3, rr*0.1, pt.x, pt.y, rr);
+        const b=it.o, pt=project25D(b.x,b.y,b.z), rr=(b.r+b.z*0.1)*pt.scale;
+        const grad=ctx.createRadialGradient(pt.x-rr*0.3,pt.y-rr*0.3,rr*0.1,pt.x,pt.y,rr);
         grad.addColorStop(0,"#fff"); grad.addColorStop(0.7,"#e2e8f0"); grad.addColorStop(1,"#475569");
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, rr, 0, Math.PI*2); ctx.fillStyle=grad; ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,rr,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
       }
     }
   } catch (err) {
     ctx.fillStyle="#08121e"; ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle="#f87171"; ctx.font="16px monospace"; ctx.fillText("Erro no canvas: "+err.message, 24, 40);
+    ctx.fillStyle="#f87171"; ctx.font="16px monospace"; ctx.fillText("Erro: "+err.message,24,40);
   }
 }
 
@@ -524,7 +569,7 @@ function enterGame() {
 }
 document.getElementById("startMatchBtn").onclick = enterGame;
 document.getElementById("rematchBtn").onclick = () => { spawnPositions(false); running=false; goalLock=0; startCountdown(null,()=>running=true); };
-document.getElementById("backMenuBtn").onclick = () => { running=false; document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("menuScreen").classList.remove("hidden"); };
+document.getElementById("backMenuBtn").onclick = () => { clearCountdown(); running=false; spawnPositions(false); document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("menuScreen").classList.remove("hidden"); };
 (function loop(){ step(); draw(); requestAnimationFrame(loop); })();
 </script>
 </body>
