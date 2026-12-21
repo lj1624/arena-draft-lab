@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • 2.5D Vertical</title>
+  <title>Arena Draft • 2.5D</title>
   <style>
     :root {
       --bg: #08121e; --panel: #102033; --panel-2: #0a1624; --border: #233b57;
@@ -35,18 +35,13 @@
     .char-name { font-weight: 800; font-size: 0.95rem; }
     .char-role { font-size: 0.76rem; color: var(--accent-2); margin-bottom: 6px; }
     .stat-line { font-size: 0.76rem; color: var(--muted); display: flex; justify-content: space-between; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
-    th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); }
-    .bracket { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.8rem; }
-    .match-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 6px; }
 
     .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: #08121e; }
     canvas { width: 100%; height: 100%; touch-action: none; }
     .hud-tl {
       position: fixed; top: 12px; left: 12px; z-index: 25;
-      background: rgba(8, 18, 30, 0.86); border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 158px;
+      background: rgba(8, 18, 30, 0.88); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 170px;
     }
     .hud-tl .score { font-weight: 900; font-size: 1rem; }
     .hud-tl .clock { font-size: 0.8rem; color: var(--accent-2); font-weight: 700; }
@@ -54,8 +49,8 @@
     .hud-tr { position: fixed; top: 12px; right: 12px; z-index: 25; display: flex; gap: 6px; }
     .countdown {
       position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: clamp(2.5rem, 8vw, 4.5rem); font-weight: 900; color: #fff;
-      text-shadow: 0 6px 24px rgba(0,0,0,0.75); pointer-events: none; z-index: 30;
+      font-size: clamp(2.4rem, 7vw, 4.2rem); font-weight: 900; color: #fff;
+      text-shadow: 0 6px 24px rgba(0,0,0,0.8); pointer-events: none; z-index: 30;
     }
     .touch-ui {
       position: fixed; inset: auto 0 16px 0; display: flex; justify-content: space-between; align-items: flex-end;
@@ -82,7 +77,7 @@
 <body>
   <div class="screen menu" id="menuScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--muted)">Vertical 2.5D</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--muted)">2.5D • 3:00 ou +3 Gols</small></h1>
       <div class="row">
         <span class="pill" id="eloPill">Elo SA: 1200</span>
         <select id="regionSelect">
@@ -95,44 +90,24 @@
           <option value="4v4">4v4</option>
           <option value="5v5">5v5</option>
         </select>
-        <button class="primary" id="startMatchBtn">Jogar (3:00)</button>
+        <button class="primary" id="startMatchBtn">Jogar</button>
       </div>
     </div>
 
     <div class="tabs">
       <button class="active" data-mtab="play">Personagens & Jogo</button>
-      <button data-mtab="ranking">Ranking (Elo)</button>
-      <button data-mtab="cups">Campeonatos</button>
       <button data-mtab="cfg">Configurações</button>
     </div>
 
     <div class="card" id="mtab-play">
-      <strong>Escolha seu personagem (travado na partida • você sempre ataca de baixo para cima)</strong>
+      <strong>Escolha seu personagem (travado na partida • Azul ataca em cima, Vermelho ataca em baixo)</strong>
       <div class="chars" id="charGrid"></div>
-    </div>
-    <div class="card hidden" id="mtab-ranking">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Ranking Regional por Elo (MMR)</strong>
-        <span class="pill" id="rankTierPill">Divisão: Prata</span>
-      </div>
-      <table>
-        <thead><tr><th>#</th><th>Jogador</th><th>Região</th><th>Divisão</th><th>Elo</th></tr></thead>
-        <tbody id="rankTableBody"></tbody>
-      </table>
-    </div>
-    <div class="card hidden" id="mtab-cups">
-      <strong>Calendário & Formato dos Campeonatos</strong>
-      <div class="bracket">
-        <div class="match-box"><strong>Copa Semanal Regional</strong><br><span style="color:var(--muted)">• 1 por semana (Qui → Dom)<br>• Mata-mata • Horário fixo</span></div>
-        <div class="match-box"><strong>Liga Mensal (Elo)</strong><br><span style="color:var(--muted)">• Top 8 da região avançam<br>• Pontuação por Elo</span></div>
-        <div class="match-box" style="border-color:var(--accent);"><strong>Grande Torneio Global</strong><br><span style="color:var(--muted)">• Vagas por região<br>• Sem vantagem de ping</span></div>
-      </div>
     </div>
     <div class="card hidden" id="mtab-cfg">
       <strong>Configurações</strong>
       <div class="row" style="margin-top:8px;">
-        <label>Câmera: <select id="cfgCamMode"><option value="ball" selected>Bola</option><option value="player">Jogador</option></select></label>
-        <label>Distância: <input id="cfgZoom" type="range" min="0.82" max="1.35" step="0.05" value="1.05" /></label>
+        <label>Câmera: <select id="cfgCamMode"><option value="ball" selected>Bola (2.5D)</option><option value="player">Jogador (2.5D)</option></select></label>
+        <label>Distância: <input id="cfgZoom" type="range" min="0.78" max="1.25" step="0.05" value="0.96" /></label>
         <label>Volume: <input id="cfgVol" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
         <label>Joystick: <select id="cfgJoy"><option value="normal" selected>Padrão</option><option value="compact">Compacto</option></select></label>
         <button id="fsBtn">Tela cheia</button>
@@ -143,14 +118,14 @@
   <div class="screen hidden" id="gameScreen">
     <div class="hud-tl">
       <div class="score" id="hudScore">AZUL 0 x 0 VERM</div>
-      <div class="clock" id="hudClock">03:00 • 3V3</div>
+      <div class="clock" id="hudClock">03:00 • META +3</div>
     </div>
     <div class="hud-tr">
       <button id="backMenuBtn">Sair</button>
       <button class="primary" id="rematchBtn">Nova</button>
     </div>
     <div class="stage">
-      <canvas id="canvas" width="900" height="1280"></canvas>
+      <canvas id="canvas" width="960" height="1280"></canvas>
       <div class="countdown hidden" id="countdown">3</div>
     </div>
     <div class="touch-ui" id="touchUi">
@@ -164,54 +139,40 @@
   </div>
 
 <script>
+// Ritmo ~30% mais cadenciado (inspirado em Soccer Brawl)
+const PACE = 0.70;
 const ROSTER = [
-  { id: "kai",   name: "Kai",   role: "Ponta / Drible",   hair: "#facc15", shirt: "#0ea5e9", r: 16, spd: 3.85, dSpd: 3.35, kick: 10.6, slide: 7.2, slideReach: 76,  rec: 8,  cd: 52 },
-  { id: "bruno", name: "Bruno", role: "Zagueiro / Slide", hair: "#334155", shirt: "#1d4ed8", r: 20, spd: 3.15, dSpd: 2.75, kick: 12.2, slide: 8.7, slideReach: 106, rec: 6,  cd: 44 },
-  { id: "sol",   name: "Sol",   role: "Armadora / Passe", hair: "#ec4899", shirt: "#8b5cf6", r: 16, spd: 3.55, dSpd: 3.30, kick: 11.2, slide: 7.0, slideReach: 72,  rec: 8,  cd: 54 },
-  { id: "tadeu", name: "Tadeu", role: "Pivô / Finaliza",  hair: "#b45309", shirt: "#ea580c", r: 21, spd: 3.05, dSpd: 2.65, kick: 13.6, slide: 7.6, slideReach: 86,  rec: 10, cd: 60 },
-  { id: "leo",   name: "Leo",   role: "Coringa / Ritmo",  hair: "#e2e8f0", shirt: "#10b981", r: 17, spd: 3.45, dSpd: 3.05, kick: 11.7, slide: 7.8, slideReach: 90,  rec: 8,  cd: 50 }
+  { id: "kai",   name: "Kai",   role: "Ponta / Drible",   hair: "#facc15", shirt: "#0ea5e9", r: 16, spd: 3.85*PACE, dSpd: 3.35*PACE, kick: 10.6*PACE, slide: 7.2*PACE, slideReach: 74,  rec: 10, cd: 62 },
+  { id: "bruno", name: "Bruno", role: "Zagueiro / Slide", hair: "#334155", shirt: "#1d4ed8", r: 20, spd: 3.15*PACE, dSpd: 2.75*PACE, kick: 12.2*PACE, slide: 8.7*PACE, slideReach: 102, rec: 8,  cd: 54 },
+  { id: "sol",   name: "Sol",   role: "Armadora / Passe", hair: "#ec4899", shirt: "#8b5cf6", r: 16, spd: 3.55*PACE, dSpd: 3.30*PACE, kick: 11.2*PACE, slide: 7.0*PACE, slideReach: 70,  rec: 10, cd: 64 },
+  { id: "tadeu", name: "Tadeu", role: "Pivô / Finaliza",  hair: "#b45309", shirt: "#ea580c", r: 21, spd: 3.05*PACE, dSpd: 2.65*PACE, kick: 13.6*PACE, slide: 7.6*PACE, slideReach: 84,  rec: 12, cd: 70 },
+  { id: "leo",   name: "Leo",   role: "Coringa / Ritmo",  hair: "#e2e8f0", shirt: "#10b981", r: 17, spd: 3.45*PACE, dSpd: 3.05*PACE, kick: 11.7*PACE, slide: 7.8*PACE, slideReach: 88,  rec: 10, cd: 60 }
 ];
 const FORMATS = {
-  "3v3": { n: 3, w: 540, h: 900,  goal: 145, bevel: 54 },
-  "4v4": { n: 4, w: 600, h: 1020, goal: 160, bevel: 60 },
-  "5v5": { n: 5, w: 660, h: 1140, goal: 175, bevel: 66 }
+  "3v3": { n: 3, w: 560, h: 900,  goal: 150, bevel: 26 },
+  "4v4": { n: 4, w: 620, h: 1020, goal: 165, bevel: 30 },
+  "5v5": { n: 5, w: 680, h: 1140, goal: 180, bevel: 34 }
 };
 
 let selectedChar = ROSTER[0].id, lockedFormat = "3v3", region = "SA", eloByRegion = { SA: 1200, EU: 1200, NA: 1200 };
-let cfg = { camMode: "ball", zoom: 1.05, vol: 0.7, joy: "normal" };
+let cfg = { camMode: "ball", zoom: 0.96, vol: 0.7, joy: "normal" };
 
 document.querySelectorAll(".tabs button").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["play", "ranking", "cups", "cfg"].forEach(k => document.getElementById("mtab-" + k).classList.toggle("hidden", k !== btn.dataset.mtab));
-    if (btn.dataset.mtab === "ranking") renderRanking();
+    ["play", "cfg"].forEach(k => document.getElementById("mtab-" + k).classList.toggle("hidden", k !== btn.dataset.mtab));
   };
 });
-function eloTier(e) { return e >= 1600 ? "Elite" : e >= 1450 ? "Diamante" : e >= 1320 ? "Ouro" : e >= 1180 ? "Prata" : "Bronze"; }
-function updateEloPill() {
-  document.getElementById("eloPill").textContent = `Elo ${region}: ${eloByRegion[region]}`;
-  document.getElementById("rankTierPill").textContent = `Divisão: ${eloTier(eloByRegion[region])}`;
-}
-function renderRanking() {
-  const my = eloByRegion[region];
-  const list = [
-    { name: "Rafa_07", elo: Math.max(my + 210, 1520) },
-    { name: "KaanTR",  elo: Math.max(my + 140, 1440) },
-    { name: "Você",    elo: my, me: true },
-    { name: "NandoBR", elo: Math.max(850, my - 55) },
-    { name: "Luka_9",  elo: Math.max(820, my - 110) }
-  ].sort((a,b) => b.elo - a.elo);
-  document.getElementById("rankTableBody").innerHTML = list.map((p,i) => `<tr style="${p.me?"background:rgba(34,197,94,0.12);font-weight:700;":""}"><td>${i+1}</td><td>${p.name}</td><td>${region}</td><td>${eloTier(p.elo)}</td><td>${p.elo}</td></tr>`).join("");
-}
+function updateEloPill() { document.getElementById("eloPill").textContent = `Elo ${region}: ${eloByRegion[region]}`; }
 const charGrid = document.getElementById("charGrid");
 function renderChars() {
-  charGrid.innerHTML = ROSTER.map(c => `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><div class="stat-line"><span>Vel</span><strong>${Math.round(c.spd*24)}</strong></div><div class="stat-line"><span>Chute</span><strong>${Math.round(c.kick*7)}</strong></div><div class="stat-line"><span>Slide</span><strong>${c.slideReach}px</strong></div></button>`).join("");
+  charGrid.innerHTML = ROSTER.map(c => `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-name">${c.name}</div><div class="char-role">${c.role}</div><div class="stat-line"><span>Vel</span><strong>${Math.round(c.spd*34)}</strong></div><div class="stat-line"><span>Chute</span><strong>${Math.round(c.kick*10)}</strong></div><div class="stat-line"><span>Slide</span><strong>${c.slideReach}px</strong></div></button>`).join("");
   charGrid.querySelectorAll(".char-card").forEach(el => el.onclick = () => { selectedChar = el.dataset.id; renderChars(); });
 }
 renderChars(); updateEloPill();
 
-document.getElementById("regionSelect").onchange = e => { region = e.target.value; updateEloPill(); renderRanking(); };
+document.getElementById("regionSelect").onchange = e => { region = e.target.value; updateEloPill(); };
 document.getElementById("cfgCamMode").onchange = e => cfg.camMode = e.target.value;
 document.getElementById("cfgZoom").oninput = e => cfg.zoom = Number(e.target.value);
 document.getElementById("cfgVol").oninput = e => cfg.vol = Number(e.target.value);
@@ -226,8 +187,8 @@ function sfx(kind) {
   const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
   o.connect(g); g.connect(actx.destination); const v = cfg.vol;
   if (kind === "touch") { o.type="triangle"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(95,t+0.07); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08); o.start(t); o.stop(t+0.08); }
-  else if (kind === "kick") { o.type="sine"; o.frequency.setValueAtTime(175,t); o.frequency.exponentialRampToValueAtTime(55,t+0.14); g.gain.setValueAtTime(0.25*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.start(t); o.stop(t+0.15); }
-  else if (kind === "slideHit") { o.type="sawtooth"; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(62,t+0.16); g.gain.setValueAtTime(0.22*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.17); o.start(t); o.stop(t+0.17); }
+  else if (kind === "kick") { o.type="sine"; o.frequency.setValueAtTime(175,t); o.frequency.exponentialRampToValueAtTime(55,t+0.14); g.gain.setValueAtTime(0.24*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.start(t); o.stop(t+0.15); }
+  else if (kind === "slideHit") { o.type="sawtooth"; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(62,t+0.16); g.gain.setValueAtTime(0.2*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.17); o.start(t); o.stop(t+0.17); }
   else if (kind === "whistle") { o.type="sine"; o.frequency.setValueAtTime(2700,t); o.frequency.linearRampToValueAtTime(2480,t+0.32); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.34); o.start(t); o.stop(t+0.34); }
   else if (kind === "goal") { o.type="sawtooth"; o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(320,t+0.45); g.gain.setValueAtTime(0.18*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.75); o.start(t); o.stop(t+0.75); }
 }
@@ -252,7 +213,7 @@ bindBtn("btnLob", ()=>{input.lob=true; input.kickBuf=8;},()=>input.lob=false);
 bindBtn("btnSlide",()=>{input.slideBuf=10;});
 
 const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
-let players = [], ball = {}, score = { blue: 0, red: 0 }, timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false;
+let players = [], ball = {}, score = { blue: 0, red: 0 }, timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalCooldown = 0;
 
 function fieldRect() {
   const f = FORMATS[lockedFormat];
@@ -264,67 +225,81 @@ function spawnPositions(keepScore) {
   const f = fieldRect();
   ball = { x: f.x + f.w/2, y: f.y + f.h/2, z: 0, vx: 0, vy: 0, vz: 0, r: 10, owner: null };
   players = [];
-  const roles = ["marker", "wingL", "wingR", "cover", "mid"];
   for (let i = 0; i < f.n; i++) {
-    const xx = f.x + (f.w * (i + 1)) / (f.n + 1);
-    const role = roles[i % roles.length];
+    const lane = (i + 1) / (f.n + 1);
+    const xx = f.x + f.w * lane;
     const bSpec = i === 0 ? ROSTER.find(x => x.id === selectedChar) : ROSTER[(i + 1) % ROSTER.length];
-    const by = f.y + f.h * (i === 0 ? 0.66 : 0.78);
-    players.push({ team: "blue", isUser: i===0, spec: bSpec, role, homeX: xx, homeY: by, x: xx, y: by, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: -1, touchLock: 0, botPassCd: 0, stride: 0, zoneJitter: (i - 1) * 34 });
+    const by = f.y + f.h * (i === 0 ? 0.65 : 0.78);
+    players.push({ team: "blue", isUser: i===0, spec: bSpec, lane, homeX: xx, homeY: by, x: xx, y: by, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: -1, touchLock: 0, botPassCd: 0, stride: 0 });
+
     const rSpec = ROSTER[(i + 2) % ROSTER.length];
-    const ry = f.y + f.h * (i === 0 ? 0.34 : 0.22);
-    players.push({ team: "red", isUser: false, spec: rSpec, role, homeX: xx, homeY: ry, x: xx, y: ry, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: 1, touchLock: 0, botPassCd: 0, stride: 0, zoneJitter: (1 - i) * 34 });
+    const ry = f.y + f.h * (i === 0 ? 0.35 : 0.22);
+    players.push({ team: "red", isUser: false, spec: rSpec, lane, homeX: xx, homeY: ry, x: xx, y: ry, vx: 0, vy: 0, slide: 0, rec: 0, cd: 0, dirX: 0, dirY: 1, touchLock: 0, botPassCd: 0, stride: 0 });
   }
-  cam.x = ball.x; cam.y = ball.y;
+  cam.x = ball.x; cam.y = ball.y + 40;
 }
 
 function kickBallFrom(p, aimAng, isLob) {
-  ball.vx = Math.cos(aimAng) * p.spec.kick * (isLob ? 0.92 : 1.06);
-  ball.vy = Math.sin(aimAng) * p.spec.kick * (isLob ? 0.92 : 1.06);
-  ball.vz = isLob ? 7.6 : 1.4;
-  p.touchLock = 14; ball.owner = null; sfx("kick");
+  ball.vx = Math.cos(aimAng) * p.spec.kick * (isLob ? 0.94 : 1.08);
+  ball.vy = Math.sin(aimAng) * p.spec.kick * (isLob ? 0.94 : 1.08);
+  ball.vz = isLob ? 6.8 : 1.2;
+  p.touchLock = 18; ball.owner = null; sfx("kick");
 }
 
 function startCountdown(label, cb) {
   const el = document.getElementById("countdown");
-  if (label) { el.textContent = label; el.classList.remove("hidden"); sfx("whistle"); setTimeout(()=>{el.classList.add("hidden");cb?.();},950); return; }
+  if (label) { el.textContent = label; el.classList.remove("hidden"); sfx("whistle"); setTimeout(()=>{el.classList.add("hidden");cb?.();},1050); return; }
   let n = 3; el.textContent = n; el.classList.remove("hidden"); sfx("whistle");
   const iv = setInterval(() => { n--; if (n>0) el.textContent=n; else if (n===0) el.textContent="VALENDO!"; else { clearInterval(iv); el.classList.add("hidden"); cb?.(); } }, 550);
 }
 
-function finishMatch() {
+function finishMatch(reason) {
   if (matchEnded) return; matchEnded = true; running = false; sfx("whistle");
   const delta = score.blue > score.red ? 18 : score.blue < score.red ? -14 : 3;
   eloByRegion[region] = Math.max(800, eloByRegion[region] + delta); updateEloPill();
   const el = document.getElementById("countdown");
-  el.textContent = score.blue > score.red ? "VITÓRIA!" : score.blue < score.red ? "DERROTA" : "EMPATE";
-  el.classList.remove("hidden"); setTimeout(()=>el.classList.add("hidden"),1800);
+  el.textContent = reason || (score.blue > score.red ? "VITÓRIA!" : score.blue < score.red ? "DERROTA" : "EMPATE");
+  el.classList.remove("hidden"); setTimeout(()=>el.classList.add("hidden"),2200);
+}
+
+function onGoalScored(scoringTeam) {
+  if (goalCooldown > 0) return;
+  goalCooldown = 45;
+  if (scoringTeam === "blue") score.blue++; else score.red++;
+  sfx("goal"); running = false;
+
+  const diff = Math.abs(score.blue - score.red);
+  if (diff >= 3 || overtime) {
+    finishMatch(score.blue > score.red ? "VITÓRIA (+3)" : "DERROTA (-3)");
+    return;
+  }
+  spawnPositions(true);
+  startCountdown(scoringTeam === "blue" ? "GOL AZUL!" : "GOL VERMELHO!", () => { goalCooldown = 0; running = true; });
 }
 
 function reflectBevel(f) {
-  // Chanfro nos 4 cantos para evitar bola presa em quina
   const b = f.bevel, r = ball.r;
-  const corners = [
-    { px: f.x + b, py: f.y,       nx: -0.707, ny: 0.707 },
-    { px: f.x + f.w - b, py: f.y,  nx: 0.707,  ny: 0.707 },
-    { px: f.x + b, py: f.y + f.h,  nx: -0.707, ny: -0.707 },
-    { px: f.x + f.w - b, py: f.y + f.h, nx: 0.707, ny: -0.707 }
+  const pts = [
+    [f.x + b, f.y, -0.707, 0.707],
+    [f.x + f.w - b, f.y, 0.707, 0.707],
+    [f.x + b, f.y + f.h, -0.707, -0.707],
+    [f.x + f.w - b, f.y + f.h, 0.707, -0.707]
   ];
-  for (const c of corners) {
-    const dist = (ball.x - c.px) * c.nx + (ball.y - c.py) * c.ny;
-    const inCorner = (c.px < f.x + f.w/2 ? ball.x < f.x + b : ball.x > f.x + f.w - b) &&
-                     (c.py < f.y + f.h/2 ? ball.y < f.y + b : ball.y > f.y + f.h - b);
-    if (inCorner && dist < r) {
-      ball.x += c.nx * (r - dist + 1);
-      ball.y += c.ny * (r - dist + 1);
-      const vn = ball.vx * c.nx + ball.vy * c.ny;
-      if (vn < 0) { ball.vx -= 1.82 * vn * c.nx; ball.vy -= 1.82 * vn * c.ny; }
+  for (const [px, py, nx, ny] of pts) {
+    const inC = (px < f.x + f.w/2 ? ball.x < f.x + b : ball.x > f.x + f.w - b) &&
+                (py < f.y + f.h/2 ? ball.y < f.y + b : ball.y > f.y + f.h - b);
+    const dist = (ball.x - px)*nx + (ball.y - py)*ny;
+    if (inC && dist < r) {
+      ball.x += nx*(r-dist+1); ball.y += ny*(r-dist+1);
+      const vn = ball.vx*nx + ball.vy*ny;
+      if (vn < 0) { ball.vx -= 1.8*vn*nx; ball.vy -= 1.8*vn*ny; }
     }
   }
 }
 
 function step() {
   const f = fieldRect();
+  if (goalCooldown > 0) goalCooldown--;
   if (!running) return;
   timeLeft = Math.max(0, timeLeft - 1/60);
   if (timeLeft === 0) {
@@ -347,50 +322,47 @@ function step() {
       const m = Math.hypot(dx,dy);
       if (m > 0.05) { p.dirX = dx/m; p.dirY = dy/m; }
       if (input.slideBuf>0 && p.cd===0 && p.slide===0 && p.rec===0) {
-        p.slide=13; p.rec=p.spec.rec; p.cd=p.spec.cd; input.slideBuf=0; p.vx=p.dirX*p.spec.slide; p.vy=p.dirY*p.spec.slide;
+        p.slide=15; p.rec=p.spec.rec; p.cd=p.spec.cd; input.slideBuf=0; p.vx=p.dirX*p.spec.slide; p.vy=p.dirY*p.spec.slide;
       }
     } else {
-      // IA por zona e cerco (sem ir seco na bola)
-      const mates = players.filter(o => o.team === p.team && !o.isUser);
-      const closestBot = mates.sort((a,b) => Math.hypot(ball.x-a.x,ball.y-a.y) - Math.hypot(ball.x-b.x,ball.y-b.y))[0];
-      const goalY = p.team === "blue" ? f.y + f.h : f.y;
+      // Espaçamento pelas pontas + cerco moderado
+      const bots = players.filter(o => o.team === p.team && !o.isUser);
+      const presser = bots.sort((a,b)=>Math.hypot(ball.x-a.x,ball.y-a.y)-Math.hypot(ball.x-b.x,ball.y-b.y))[0];
+      const attackGoalY = p.team === "blue" ? f.y : f.y + f.h;
       const distBall = Math.hypot(ball.x - p.x, ball.y - p.y);
       let tx = p.homeX, ty = p.homeY;
 
-      if (p === closestBot && distBall < 230) {
-        // Cerco: mantém distância de contenção entre a bola e o próprio gol
-        const angToGoal = Math.atan2(goalY - ball.y, (f.x + f.w/2) - ball.x);
-        tx = ball.x + Math.cos(angToGoal) * 34;
-        ty = ball.y + Math.sin(angToGoal) * 34;
+      if (p === presser && distBall < 250) {
+        const angG = Math.atan2(attackGoalY - ball.y, (f.x+f.w/2) - ball.x);
+        tx = ball.x - Math.cos(angG) * 28;
+        ty = ball.y - Math.sin(angG) * 28;
       } else {
-        // Cobertura zonal com variação suave
-        const sway = Math.sin(timeLeft * 1.4 + p.zoneJitter) * 28;
-        tx = Math.max(f.x + 70, Math.min(f.x + f.w - 70, f.x + f.w*0.5 + p.zoneJitter * 2.4 + (ball.x - (f.x+f.w*0.5)) * 0.25 + sway));
-        ty = Math.max(f.y + 90, Math.min(f.y + f.h - 90, p.homeY + (ball.y - (f.y+f.h*0.5)) * 0.22));
+        const wideTarget = f.x + f.w * (p.lane < 0.5 ? 0.18 : 0.82);
+        const sway = Math.sin(timeLeft * 0.9 + p.lane * 9) * 22;
+        tx = Math.max(f.x + 65, Math.min(f.x + f.w - 65, wideTarget + sway));
+        ty = Math.max(f.y + 90, Math.min(f.y + f.h - 90, p.homeY + (ball.y - (f.y+f.h/2)) * 0.24));
       }
       const ang = Math.atan2(ty - p.y, tx - p.x);
-      dx = Math.cos(ang) * 0.56; dy = Math.sin(ang) * 0.56;
+      dx = Math.cos(ang) * 0.52; dy = Math.sin(ang) * 0.52;
       p.dirX = Math.cos(ang); p.dirY = Math.sin(ang);
     }
 
     const hasBall = ball.owner === p;
     const maxS = hasBall ? p.spec.dSpd : p.spec.spd;
-    if (p.slide===0 && p.rec===0) { p.vx = p.vx*0.8 + dx*maxS*0.28; p.vy = p.vy*0.8 + dy*maxS*0.28; }
-    else if (p.rec>0 && p.slide===0) { p.vx *= 0.84; p.vy *= 0.84; }
+    if (p.slide===0 && p.rec===0) { p.vx = p.vx*0.82 + dx*maxS*0.26; p.vy = p.vy*0.82 + dy*maxS*0.26; }
+    else if (p.rec>0 && p.slide===0) { p.vx *= 0.85; p.vy *= 0.85; }
     p.x = Math.max(f.x+p.spec.r, Math.min(f.x+f.w-p.spec.r, p.x+p.vx));
     p.y = Math.max(f.y+p.spec.r, Math.min(f.y+f.h-p.spec.r, p.y+p.vy));
-    p.stride += Math.hypot(p.vx, p.vy) * 0.16;
+    p.stride += Math.hypot(p.vx, p.vy) * 0.13;
 
-    // Domínio e condução no pé (sem atravessar)
     const dBall = Math.hypot(ball.x - p.x, ball.y - p.y);
     if (!ball.owner && p.touchLock === 0 && ball.z < 18 && dBall < p.spec.r + ball.r + 6) {
-      ball.owner = p; p.botPassCd = 26; sfx("touch");
+      ball.owner = p; p.botPassCd = 34; sfx("touch");
     }
     if (ball.owner === p) {
-      const footSide = Math.sin(p.stride) * 6;
-      const perpX = -p.dirY, perpY = p.dirX;
-      ball.x = p.x + p.dirX * (p.spec.r + ball.r * 0.5) + perpX * footSide;
-      ball.y = p.y + p.dirY * (p.spec.r + ball.r * 0.5) + perpY * footSide;
+      const footSide = Math.sin(p.stride) * 5;
+      ball.x = p.x + p.dirX*(p.spec.r + ball.r*0.5) - p.dirY*footSide;
+      ball.y = p.y + p.dirY*(p.spec.r + ball.r*0.5) + p.dirX*footSide;
       ball.vx = p.vx; ball.vy = p.vy;
 
       if (p.isUser) {
@@ -402,26 +374,27 @@ function step() {
       } else if (p.botPassCd === 0) {
         const goalY = p.team === "blue" ? f.y : f.y + f.h;
         const mates = players.filter(o => o.team === p.team && o !== p);
-        const target = Math.abs(goalY - p.y) < 230 ? null : mates.sort((a,b)=>Math.abs(goalY-a.y)-Math.abs(goalY-b.y))[0];
-        const aimAng = target ? Math.atan2(target.y-p.y, target.x-p.x) : Math.atan2(goalY-p.y, (f.x+f.w/2)-p.x);
+        const freeMate = mates.sort((a,b)=>Math.abs(goalY-a.y)-Math.abs(goalY-b.y))[0];
+        const aimAng = Math.abs(goalY-p.y) < 220
+          ? Math.atan2(goalY-p.y, (f.x+f.w/2)-p.x)
+          : Math.atan2(freeMate.y-p.y, freeMate.x-p.x);
         kickBallFrom(p, aimAng, false);
       }
     }
   }
 
-  // Colisão sólida jogador × jogador (2 passes para evitar atravessar)
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < players.length; i++) {
       for (let j = i + 1; j < players.length; j++) {
         const a = players[i], b = players[j];
         const dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy)||0.001, minD = a.spec.r + b.spec.r;
         if (d < minD) {
-          const nx = dx/d, ny = dy/d, push = (minD - d)*0.5;
+          const nx = dx/d, ny = dy/d, push = (minD-d)*0.5;
           a.x -= nx*push; a.y -= ny*push; b.x += nx*push; b.y += ny*push;
-          if (pass === 0 && a.team !== b.team && (a.slide>0 || b.slide>0)) {
+          if (pass===0 && a.team!==b.team && (a.slide>0 || b.slide>0)) {
             const tackler = a.slide>0?a:b, victim = a.slide>0?b:a;
-            victim.rec = Math.max(victim.rec, 14);
-            if (ball.owner === victim) { ball.owner = null; ball.vx = tackler.dirX*6; ball.vy = tackler.dirY*6; }
+            victim.rec = Math.max(victim.rec, 16);
+            if (ball.owner === victim) { ball.owner = null; ball.vx = tackler.dirX*4.5; ball.vy = tackler.dirY*4.5; }
             sfx("slideHit");
           }
         }
@@ -429,56 +402,54 @@ function step() {
     }
   }
 
-  // Colisão sólida bola × jogadores não-donos
   if (!ball.owner) {
     for (const p of players) {
-      const dx = ball.x - p.x, dy = ball.y - p.y, d = Math.hypot(dx,dy)||0.001, minD = p.spec.r + ball.r;
+      const dx = ball.x-p.x, dy = ball.y-p.y, d = Math.hypot(dx,dy)||0.001, minD = p.spec.r + ball.r;
       if (d < minD && ball.z < 20) {
         const nx = dx/d, ny = dy/d;
         ball.x = p.x + nx*(minD+1); ball.y = p.y + ny*(minD+1);
-        ball.vx = nx*5.5 + p.vx*0.4; ball.vy = ny*5.5 + p.vy*0.4;
+        ball.vx = nx*4.2 + p.vx*0.35; ball.vy = ny*4.2 + p.vy*0.35;
         sfx("touch");
       }
     }
     ball.x += ball.vx; ball.y += ball.vy; ball.vx *= 0.986; ball.vy *= 0.986;
-    ball.z = Math.max(0, ball.z + ball.vz); ball.vz = ball.z > 0 ? ball.vz - 0.45 : 0;
+    ball.z = Math.max(0, ball.z + ball.vz); ball.vz = ball.z > 0 ? ball.vz - 0.42 : 0;
   }
 
   reflectBevel(f);
   const gLeft = f.x + (f.w - f.goal)/2, gRight = gLeft + f.goal;
-  if (ball.x - ball.r < f.x) { ball.x = f.x + ball.r; ball.vx *= -0.8; }
-  if (ball.x + ball.r > f.x + f.w) { ball.x = f.x + f.w - ball.r; ball.vx *= -0.8; }
+  if (ball.x - ball.r < f.x) { ball.x = f.x + ball.r; ball.vx *= -0.78; }
+  if (ball.x + ball.r > f.x + f.w) { ball.x = f.x + f.w - ball.r; ball.vx *= -0.78; }
   if (ball.y - ball.r < f.y) {
-    if (ball.x > gLeft && ball.x < gRight) { score.blue++; sfx("goal"); running=false; spawnPositions(true); startCountdown(null,()=>running=true); }
-    else { ball.y = f.y + ball.r; ball.vy *= -0.8; }
+    if (ball.x > gLeft && ball.x < gRight) { onGoalScored("blue"); return; }
+    else { ball.y = f.y + ball.r; ball.vy *= -0.78; }
   }
   if (ball.y + ball.r > f.y + f.h) {
-    if (ball.x > gLeft && ball.x < gRight) { score.red++; sfx("goal"); running=false; spawnPositions(true); startCountdown(null,()=>running=true); }
-    else { ball.y = f.y + f.h - ball.r; ball.vy *= -0.8; }
+    if (ball.x > gLeft && ball.x < gRight) { onGoalScored("red"); return; }
+    else { ball.y = f.y + f.h - ball.r; ball.vy *= -0.78; }
   }
 
+  // Câmera 2.5D recuada com compensação para manter aliados e campo visíveis
   const user = players.find(p => p.isUser);
-  const baseTarget = cfg.camMode === "player" && user ? user : ball;
-  const tx = Math.max(f.x + f.w*0.34, Math.min(f.x + f.w*0.66, baseTarget.x));
-  const ty = Math.max(f.y + f.h*0.25, Math.min(f.y + f.h*0.75, baseTarget.y));
-  cam.x += (tx - cam.x)*0.1; cam.y += (ty - cam.y)*0.1;
+  const base = cfg.camMode === "player" && user ? user : ball;
+  const tx = Math.max(f.x + f.w*0.42, Math.min(f.x + f.w*0.58, base.x));
+  const ty = Math.max(f.y + f.h*0.30, Math.min(f.y + f.h*0.72, base.y - 38));
+  cam.x += (tx - cam.x)*0.09; cam.y += (ty - cam.y)*0.09;
 
   const mins = String(Math.floor(timeLeft/60)).padStart(2,"0"), secs = String(Math.floor(timeLeft%60)).padStart(2,"0");
   document.getElementById("hudScore").textContent = `AZUL ${score.blue} x ${score.red} VERM`;
   const clk = document.getElementById("hudClock");
-  clk.textContent = `${overtime?"PRO ":""}${mins}:${secs} • ${lockedFormat.toUpperCase()}`;
+  clk.textContent = `${overtime?"PRO ":""}${mins}:${secs} • META +3`;
   clk.classList.toggle("ot", overtime);
 }
 
 function drawPlayerFullBody(p) {
   const shirt = p.team === "blue" ? p.spec.shirt : "#dc2626";
-  // Sombra / anel
-  ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, p.spec.r*1.1, p.spec.r*0.58, 0, 0, Math.PI*2);
+  ctx.beginPath(); ctx.ellipse(p.x, p.y+4, p.spec.r*1.1, p.spec.r*0.56, 0, 0, Math.PI*2);
   ctx.fillStyle = p.team==="blue" ? "rgba(56,189,248,0.28)" : "rgba(248,113,113,0.28)"; ctx.fill();
-  if (p.isUser) { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.5; ctx.stroke(); }
+  if (p.isUser) { ctx.strokeStyle = "#facc15"; ctx.lineWidth = 2.6; ctx.stroke(); }
 
   if (p.slide > 0) {
-    // Postura de carrinho com pernas estendidas
     const ang = Math.atan2(p.dirY, p.dirX);
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ang);
     ctx.fillStyle = "#0f172a"; ctx.fillRect(-14, -4, 34, 8);
@@ -488,28 +459,38 @@ function drawPlayerFullBody(p) {
     return;
   }
 
-  // Pernas e pés com ciclo de passada
-  const swingL = Math.sin(p.stride) * 9;
-  const swingR = Math.sin(p.stride + Math.PI) * 9;
-  const liftL = Math.max(0, Math.cos(p.stride)) * 4;
-  const liftR = Math.max(0, Math.cos(p.stride + Math.PI)) * 4;
+  const swingL = Math.sin(p.stride)*8, swingR = Math.sin(p.stride + Math.PI)*8;
+  const liftL = Math.max(0, Math.cos(p.stride))*3.5, liftR = Math.max(0, Math.cos(p.stride + Math.PI))*3.5;
 
-  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4.5;
-  ctx.beginPath(); ctx.moveTo(p.x - 5, p.y - 12); ctx.lineTo(p.x - 5 + p.dirX*swingL*0.4, p.y + 2 - liftL); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(p.x + 5, p.y - 12); ctx.lineTo(p.x + 5 + p.dirX*swingR*0.4, p.y + 2 - liftR); ctx.stroke();
-
-  // Chuteiras/pés
+  // Pernas e pés
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 4.2;
+  ctx.beginPath(); ctx.moveTo(p.x-5, p.y-12); ctx.lineTo(p.x-5+p.dirX*swingL*0.4, p.y+2-liftL); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p.x+5, p.y-12); ctx.lineTo(p.x+5+p.dirX*swingR*0.4, p.y+2-liftR); ctx.stroke();
   ctx.fillStyle = "#f8fafc";
-  ctx.beginPath(); ctx.ellipse(p.x - 5 + p.dirX*swingL*0.5, p.y + 3 - liftL, 4.5, 3, 0, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(p.x + 5 + p.dirX*swingR*0.5, p.y + 3 - liftR, 4.5, 3, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x-5+p.dirX*swingL*0.5, p.y+3-liftL, 4.2, 2.8, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(p.x+5+p.dirX*swingR*0.5, p.y+3-liftR, 4.2, 2.8, 0, 0, Math.PI*2); ctx.fill();
 
-  // Tronco + cabeça + cabelo
-  const bob = Math.abs(Math.sin(p.stride)) * 2.2;
+  // Tronco + braços proporcionais
+  const bob = Math.abs(Math.sin(p.stride))*2;
   const bodyY = p.y - 26 - bob;
+  ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.moveTo(p.x-p.spec.r*0.62, bodyY+4); ctx.lineTo(p.x-p.spec.r*0.92, bodyY+12 - swingR*0.35); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(p.x+p.spec.r*0.62, bodyY+4); ctx.lineTo(p.x+p.spec.r*0.92, bodyY+12 - swingL*0.35); ctx.stroke();
+
   ctx.fillStyle = shirt;
-  ctx.beginPath(); ctx.roundRect(p.x - p.spec.r*0.62, bodyY, p.spec.r*1.24, 15, 5); ctx.fill();
-  ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(p.x, bodyY - 7, 7.8, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = p.spec.hair; ctx.beginPath(); ctx.arc(p.x, bodyY - 10.5, 7.6, Math.PI, 0); ctx.fill();
+  ctx.beginPath(); ctx.roundRect(p.x-p.spec.r*0.62, bodyY, p.spec.r*1.24, 15, 5); ctx.fill();
+  ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(p.x, bodyY-7, 7.6, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = p.spec.hair; ctx.beginPath(); ctx.arc(p.x, bodyY-10.2, 7.4, Math.PI, 0); ctx.fill();
+}
+
+function drawBall3D(b) {
+  ctx.beginPath(); ctx.ellipse(b.x, b.y+4, b.r*1.05, b.r*0.55, 0, 0, Math.PI*2);
+  ctx.fillStyle = "rgba(0,0,0,0.36)"; ctx.fill();
+  const rr = b.r + b.z*0.1, by = b.y - b.z;
+  const grad = ctx.createRadialGradient(b.x - rr*0.35, by - rr*0.35, rr*0.15, b.x, by, rr);
+  grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.65, "#e2e8f0"); grad.addColorStop(1, "#475569");
+  ctx.beginPath(); ctx.arc(b.x, by, rr, 0, Math.PI*2); ctx.fillStyle = grad; ctx.fill();
+  ctx.lineWidth = 1.6; ctx.strokeStyle = "#0f172a"; ctx.stroke();
 }
 
 function draw() {
@@ -517,15 +498,19 @@ function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.save();
   ctx.translate(canvas.width/2, canvas.height/2);
-  ctx.scale(cfg.zoom, cfg.zoom);
+  ctx.scale(cfg.zoom, cfg.zoom * 0.92); // leve inclinação 2.5D
   ctx.translate(-cam.x, -cam.y);
 
-  // Campo com cantos chanfrados
+  const b = f.bevel;
   ctx.beginPath();
-  ctx.moveTo(f.x + f.bevel, f.y); ctx.lineTo(f.x + f.w - f.bevel, f.y);
-  ctx.lineTo(f.x + f.w, f.y + f.bevel); ctx.lineTo(f.x + f.w, f.y + f.h - f.bevel);
-  ctx.lineTo(f.x + f.w - f.bevel, f.y + f.h); ctx.lineTo(f.x + f.bevel, f.y + f.h);
-  ctx.lineTo(f.x, f.y + f.h - f.bevel); ctx.lineTo(f.x, f.y + f.bevel);
+  ctx.moveTo(f.x+b, f.y); ctx.lineTo(f.x+f.w-b, f.y);
+  ctx.quadraticCurveTo(f.x+f.w, f.y, f.x+f.w, f.y+b);
+  ctx.lineTo(f.x+f.w, f.y+f.h-b);
+  ctx.quadraticCurveTo(f.x+f.w, f.y+f.h, f.x+f.w-b, f.y+f.h);
+  ctx.lineTo(f.x+b, f.y+f.h);
+  ctx.quadraticCurveTo(f.x, f.y+f.h, f.x, f.y+f.h-b);
+  ctx.lineTo(f.x, f.y+b);
+  ctx.quadraticCurveTo(f.x, f.y, f.x+b, f.y);
   ctx.closePath();
   ctx.fillStyle = "#15803d"; ctx.fill();
   ctx.strokeStyle = "rgba(255,255,255,0.82)"; ctx.lineWidth = 3; ctx.stroke();
@@ -534,17 +519,13 @@ function draw() {
   ctx.beginPath(); ctx.arc(f.x+f.w/2, f.y+f.h/2, 68, 0, Math.PI*2); ctx.stroke();
 
   const gLeft = f.x + (f.w - f.goal)/2;
-  ctx.fillStyle = "rgba(239,68,68,0.26)"; ctx.fillRect(gLeft, f.y-24, f.goal, 24);
-  ctx.fillStyle = "rgba(56,189,248,0.26)"; ctx.fillRect(gLeft, f.y+f.h, f.goal, 24);
+  ctx.fillStyle = "rgba(239,68,68,0.28)"; ctx.fillRect(gLeft, f.y-24, f.goal, 24);
+  ctx.fillStyle = "rgba(56,189,248,0.28)"; ctx.fillRect(gLeft, f.y+f.h, f.goal, 24);
 
   const entities = [...players.map(p=>({kind:"p",y:p.y,obj:p})), {kind:"b",y:ball.y,obj:ball}].sort((a,b)=>a.y-b.y);
   for (const e of entities) {
     if (e.kind === "p") drawPlayerFullBody(e.obj);
-    else {
-      const b = e.obj;
-      ctx.beginPath(); ctx.ellipse(b.x, b.y+3, b.r, b.r*0.55, 0, 0, Math.PI*2); ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill();
-      ctx.beginPath(); ctx.arc(b.x, b.y-b.z, b.r+b.z*0.12, 0, Math.PI*2); ctx.fillStyle="#fff"; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.stroke();
-    }
+    else drawBall3D(e.obj);
   }
   ctx.restore();
 }
@@ -553,10 +534,11 @@ function enterGame() {
   lockedFormat = document.getElementById("formatSelect").value;
   document.getElementById("menuScreen").classList.add("hidden");
   document.getElementById("gameScreen").classList.remove("hidden");
-  spawnPositions(false); running = false; startCountdown(null, ()=>running=true);
+  spawnPositions(false); running = false; goalCooldown = 0;
+  startCountdown(null, ()=>running=true);
 }
 document.getElementById("startMatchBtn").onclick = enterGame;
-document.getElementById("rematchBtn").onclick = () => { spawnPositions(false); running=false; startCountdown(null,()=>running=true); };
+document.getElementById("rematchBtn").onclick = () => { spawnPositions(false); running=false; goalCooldown=0; startCountdown(null,()=>running=true); };
 document.getElementById("backMenuBtn").onclick = () => { running=false; document.getElementById("gameScreen").classList.add("hidden"); document.getElementById("menuScreen").classList.remove("hidden"); };
 (function loop(){ step(); draw(); requestAnimationFrame(loop); })();
 </script>
