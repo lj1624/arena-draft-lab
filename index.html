@@ -16,20 +16,24 @@
 
     .vignette {
       position: fixed; inset: 0; z-index: 70; background: #050c14;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       opacity: 0; pointer-events: none; transition: opacity 0.35s ease;
     }
     .vignette.show { opacity: 1; pointer-events: auto; }
-    .vignette .title { font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 900; letter-spacing: 2px; }
+    .vignette .title { font-size: clamp(1.9rem, 5vw, 3.1rem); font-weight: 900; letter-spacing: 2px; }
     .vignette .title span { color: var(--accent); }
     .vignette .sub { font-size: 0.9rem; color: var(--accent-2); letter-spacing: 1px; }
-    .win-lineup { display: flex; gap: 18px; align-items: flex-end; min-height: 76px; }
-    .win-unit { display: flex; flex-direction: column; align-items: center; gap: 4px; animation: auraBob 1.1s ease-in-out infinite alternate; }
-    .win-unit:nth-child(2) { animation-delay: 0.2s; }
-    .win-unit:nth-child(3) { animation-delay: 0.4s; }
-    .win-body { width: 26px; height: 34px; border-radius: 8px 8px 4px 4px; border: 2px solid rgba(255,255,255,0.45); box-shadow: 0 0 18px rgba(56,189,248,0.45); }
-    .win-head { width: 18px; height: 18px; border-radius: 50%; background: #fde68a; margin-bottom: -6px; z-index: 1; }
-    @keyframes auraBob { from { transform: translateY(0); } to { transform: translateY(-9px); } }
+    .win-lineup { display: flex; gap: 34px; align-items: flex-end; min-height: 150px; }
+    .win-unit { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: auraBob 1.15s ease-in-out infinite alternate; }
+    .win-unit:nth-child(2) { animation-delay: 0.22s; }
+    .win-unit:nth-child(3) { animation-delay: 0.44s; }
+    .win-arms { display: flex; align-items: flex-end; gap: 4px; }
+    .win-arm { width: 10px; height: 34px; border-radius: 6px; background: #fde68a; transform-origin: bottom center; animation: armWave 0.7s ease-in-out infinite alternate; }
+    .win-body { width: 52px; height: 68px; border-radius: 14px 14px 8px 8px; border: 2px solid rgba(255,255,255,0.55); box-shadow: 0 0 28px rgba(56,189,248,0.5); }
+    .win-head { width: 36px; height: 36px; border-radius: 50%; background: #fde68a; margin-bottom: -10px; z-index: 1; border: 2px solid rgba(15,23,42,0.35); }
+    .win-name { font-size: 0.95rem; font-weight: 900; color: #f8fafc; text-shadow: 0 2px 8px #000; }
+    @keyframes auraBob { from { transform: translateY(0); } to { transform: translateY(-16px); } }
+    @keyframes armWave { from { transform: rotate(-18deg); } to { transform: rotate(22deg); } }
 
     .summary-overlay {
       position: fixed; inset: 0; z-index: 55; background: rgba(5, 12, 20, 0.92);
@@ -207,7 +211,7 @@
       <div class="cond-bar">
         <label><input type="checkbox" id="specToggle" /> Espectador (condição da sala/modo)</label>
         <label id="trainBotsWrap" class="hidden"><input type="checkbox" id="trainBotsToggle" /> Bots no Treino</label>
-        <label id="telemetryWrap" class="hidden"><input type="checkbox" id="telemetryToggle" /> Telemetria de domínio (80%)</label>
+        <label id="telemetryWrap" class="hidden"><input type="checkbox" id="telemetryToggle" /> Telemetria (80% • alerta)</label>
       </div>
       <p id="tourneyInfo" style="font-size:0.82rem;color:var(--accent-2);margin:10px 0 0;">Fase do Torneio: Quartas (1/3)</p>
     </div>
@@ -260,7 +264,7 @@
       <div class="score" id="hudScore">AZUL 0 x 0 VERM</div>
       <div class="clock" id="hudClock">03:00 • SALA ABERTA</div>
     </div>
-    <div class="telemetry hidden" id="telemetryHud">LIMIAR 80% • aguardando impacto</div>
+    <div class="telemetry hidden" id="telemetryHud">ALERTA 80% • aguardando impacto</div>
     <div class="hud-tr">
       <button id="toggleSpecHudBtn">Esp.: OFF</button>
       <button id="backMenuBtn">Sair</button>
@@ -280,15 +284,16 @@
 
 <script>
 const PACE = 0.70 * 0.85;
-const SHOT_MAX = 36;
-const SLIDE_KICK_MAX = 44;
+const SHOT_MAX = 40;
+const SLIDE_KICK_MAX = 48;
+const SHOT_BOOST = 1.10; // +10% em todos os chutes
 
 const ROSTER = [
-  { id: "kai",   name: "Kai",   hairStyle: "buzz",  hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "bruno", name: "Bruno", hairStyle: "long",  hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, canLobStanding: true,  slideLob: false, curveDir: 0 },
-  { id: "sol",   name: "Sol",   hairStyle: "punk",  hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, canLobStanding: false, slideLob: false, curveDir: 1 },
-  { id: "tadeu", name: "Tadeu", hairStyle: "stache",hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "leo",   name: "Leo",   hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, canLobStanding: false, slideLob: true,  curveDir: 0 }
+  { id: "kai",   name: "Kai",   hairStyle: "buzz",  hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.50, slideDistMult: 1.00, canLobStanding: false, slideLob: false, curveDir: 0 },
+  { id: "bruno", name: "Bruno", hairStyle: "long",  hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.50, slideDistMult: 1.00, canLobStanding: true,  slideLob: false, curveDir: 0 },
+  { id: "sol",   name: "Sol",   hairStyle: "punk",  hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, slideSpdMult: 0.30, slideDistMult: 1.00, canLobStanding: false, slideLob: false, curveDir: 1 },
+  { id: "tadeu", name: "Tadeu", hairStyle: "stache",hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, slideSpdMult: 0.50, slideDistMult: 1.50, canLobStanding: false, slideLob: false, curveDir: 0 },
+  { id: "leo",   name: "Leo",   hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.50, slideDistMult: 1.00, canLobStanding: false, slideLob: true,  curveDir: 0 }
 ];
 
 const FORMATS = {
@@ -326,8 +331,24 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   document.getElementById("vignetteSub").textContent = subtitle;
   if (winnerTeam) {
     titleEl.innerHTML = winnerTeam === "blue" ? `VITÓRIA DO <span>AZUL</span>` : `VITÓRIA DO <span style="color:#f87171">VERMELHO</span>`;
-    const color = winnerTeam === "blue" ? "#0284c7" : "#ef4444";
-    lineupEl.innerHTML = [0, 1, 2].map(() => `<div class="win-unit"><div class="win-head"></div><div class="win-body" style="background:${color}"></div></div>`).join("");
+    const uniqueSpecs = [];
+    const seen = new Set();
+    for (const p of players.filter(x => x.team === winnerTeam)) {
+      if (!seen.has(p.spec.id)) { seen.add(p.spec.id); uniqueSpecs.push(p.spec); }
+    }
+    const list = uniqueSpecs.length ? uniqueSpecs : [ROSTER[0]];
+    lineupEl.innerHTML = list.map(sp => {
+      const shirt = winnerTeam === "blue" ? sp.shirtBlue : sp.shirtRed;
+      return `<div class="win-unit">
+        <div class="win-head" style="background:${sp.hair === '#fde68a' ? '#f5d0a9' : '#fde68a'}"></div>
+        <div class="win-arms">
+          <div class="win-arm"></div>
+          <div class="win-body" style="background:${shirt}"></div>
+          <div class="win-arm" style="animation-delay:0.35s"></div>
+        </div>
+        <div class="win-name">${sp.name}</div>
+      </div>`;
+    }).join("");
     lineupEl.classList.remove("hidden");
   } else {
     titleEl.innerHTML = `ARENA <span>DRAFT</span>`;
@@ -419,7 +440,7 @@ function renderChars() {
       <div class="char-head">${portraitSvg(c)}<div><div class="char-name">${c.name}</div><small style="color:var(--accent-2)">${c.canLobStanding?"Cavada Parado":c.slideLob?"Slide Lob":c.curveDir?"Curva (":"Padrão"}</small></div></div>
       <div class="stat-line"><span>Vel Livre / Bola</span><strong>${c.spdFree} / ${c.spdBall}</strong></div>
       <div class="stat-line"><span>Chute / Cavada</span><strong>${c.kick} / ${c.lob}</strong></div>
-      <div class="stat-line"><span>Slide / Mult</span><strong>${c.slideDist} / ${Math.round(c.slidePowerMult*100)}%</strong></div>
+      <div class="stat-line"><span>Slide Vel / Dist</span><strong>${Math.round(c.slideSpdMult*100)}% / ${Math.round(c.slideDistMult*100)}%</strong></div>
       <div class="stat-line"><span>Dano / Res / Lev</span><strong>${c.slideDmg} / ${c.resist} / ${c.getUpSec}s</strong></div>
     </button>
   `).join("");
@@ -495,10 +516,12 @@ function endAction(e) {
     }
     input.kickBuf = 10;
   } else {
-    if (input.actionAim !== null && user) {
-      user.aimAngle = input.actionAim;
-      user.dirX = Math.cos(user.aimAngle);
-      user.dirY = Math.sin(user.aimAngle);
+    if (user) {
+      const aimToBall = Math.atan2(ball.y - user.y, ball.x - user.x);
+      const ang = input.actionAim !== null ? input.actionAim : aimToBall;
+      user.aimAngle = ang;
+      user.dirX = Math.cos(ang);
+      user.dirY = Math.sin(ang);
     }
     input.slideBuf = 10;
   }
@@ -512,15 +535,21 @@ let players = [], ball = {}, postFlash = null, lastTouch = null, lastPasser = nu
 let score = { blue: 0, red: 0 };
 let matchStats = {
   shots: 0,
-  blueSlides: 0, redSlides: 0,
+  blueSteals: 0, redSteals: 0,
   blueIntercepts: 0, redIntercepts: 0,
+  blueSaves: 0, redSaves: 0,
   blueAssists: 0, redAssists: 0,
   blueTicks: 0, totalTicks: 0
 };
 let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalPause = 0, slideLockCd = 0, countdownTimer = null;
-let dbgInfo = "LIMIAR 80% • aguardando impacto";
+let dbgInfo = "ALERTA 80% • aguardando impacto";
 
 function fieldRect() { const f = FORMATS[lockedFormat]; return { x: -f.w/2, y: -f.h/2, w: f.w, h: f.h, goal: f.goal, goalDepth: f.goalDepth, n: f.n }; }
+function isInOwnBox(p, f) {
+  const boxW = f.goal * 1.85, boxH = f.h * 0.16;
+  if (Math.abs(p.x) > boxW / 2) return false;
+  return p.team === "blue" ? p.y >= f.y + f.h - boxH : p.y <= f.y + boxH;
+}
 function project25D(x, y, z = 0) {
   const f = fieldRect();
   const t = Math.max(0, Math.min(1.15, (y - f.y) / f.h));
@@ -531,7 +560,7 @@ function project25D(x, y, z = 0) {
 }
 function playerRadius(spec) { return 16.5 + (spec.size - 80) * 0.26; }
 function spdFromRating(r, withBall) { return (1.85 + (r - 60) * 0.032) * PACE * (withBall ? 0.92 : 1.0); }
-function playerMaxShot(spec) { return Math.min(SHOT_MAX, (5.4 + (spec.kick - 60) * 0.16) * PACE * 1.15 * 1.5); }
+function playerMaxShot(spec) { return Math.min(SHOT_MAX, (5.4 + (spec.kick - 60) * 0.16) * PACE * 1.15 * 1.5 * SHOT_BOOST); }
 
 function syncActionButtons() {
   const user = players.find(p => p.isUser);
@@ -566,19 +595,19 @@ function makePlayer(team, isUser, label, spec, slot, x, y) {
     recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1,
     slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupLob: false,
     touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0,
-    stats: { goals: 0, assists: 0, intercepts: 0, slides: 0, ticks: 0 }
+    stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 }
   };
 }
 
 function spawnPositions(keepScore) {
   if (!keepScore) {
     score = { blue: 0, red: 0 };
-    matchStats = { shots: 0, blueSlides: 0, redSlides: 0, blueIntercepts: 0, redIntercepts: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 };
+    matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 };
     timeLeft = mode === "Treino" ? 300 : mode === "Sala Aberta" ? 120 : 180;
     overtime = false; matchEnded = false; goalPause = 0; slideLockCd = 0; postFlash = null; lastTouch = null; lastPasser = null; updateHud();
   }
   const f = fieldRect();
-  ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 } };
+  ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 }, fromShot: false };
   players = [];
   let bBot = 0, rBot = 0;
   const soloEmptyTrain = mode === "Treino" && !trainWithBots;
@@ -646,7 +675,7 @@ function computeMVP() {
   let best = pool[0], bestScore = -999;
   for (const p of pool) {
     const s = p.stats;
-    const pts = s.goals * 3.2 + s.assists * 2.4 + s.intercepts * 1.4 + s.slides * 0.45 + (s.ticks / 240) * 0.8;
+    const pts = s.goals * 3.0 + s.assists * 2.4 + s.steals * 2.0 + s.intercepts * 1.5 + s.saves * 1.6 + (s.ticks / 240) * 0.9;
     if (pts > bestScore) { bestScore = pts; best = p; }
   }
   const grade = Math.min(10, Math.max(5.5, Number((6.2 + bestScore * 0.42).toFixed(1))));
@@ -681,8 +710,9 @@ function finishMatch(reason) {
   document.getElementById("cmpList").innerHTML = `
     <div class="cmp-row"><span class="cmp-blue">${score.blue}</span><span class="cmp-label">Gols</span><span class="cmp-red">${score.red}</span></div>
     <div class="cmp-row"><span class="cmp-blue">${posseBlue}%</span><span class="cmp-label">Posse de Bola</span><span class="cmp-red">${posseRed}%</span></div>
+    <div class="cmp-row"><span class="cmp-blue">${matchStats.blueSteals}</span><span class="cmp-label">Roubos de Bola</span><span class="cmp-red">${matchStats.redSteals}</span></div>
     <div class="cmp-row"><span class="cmp-blue">${matchStats.blueIntercepts}</span><span class="cmp-label">Interceptações</span><span class="cmp-red">${matchStats.redIntercepts}</span></div>
-    <div class="cmp-row"><span class="cmp-blue">${matchStats.blueSlides}</span><span class="cmp-label">Slides</span><span class="cmp-red">${matchStats.redSlides}</span></div>
+    <div class="cmp-row"><span class="cmp-blue">${matchStats.blueSaves}</span><span class="cmp-label">Defesas (Área)</span><span class="cmp-red">${matchStats.redSaves}</span></div>
     <div class="cmp-row"><span class="cmp-blue">${matchStats.blueAssists}</span><span class="cmp-label">Assistências</span><span class="cmp-red">${matchStats.redAssists}</span></div>
   `;
   pendingSummaryAction = () => returnToMenuWithVignette("VOLTANDO AO MENU");
@@ -692,7 +722,7 @@ function finishMatch(reason) {
     ov.classList.remove("hidden");
     requestAnimationFrame(() => ov.classList.add("open"));
   };
-  if (winnerTeam) playVignette("CELEBRAÇÃO", 2200, openSummary, winnerTeam);
+  if (winnerTeam) playVignette("ELENCO VENCEDOR", 4400, openSummary, winnerTeam);
   else openSummary();
 }
 document.getElementById("summaryContinueBtn").onclick = () => {
@@ -723,8 +753,6 @@ function triggerSlide(p) {
   if (ball.owner === p || p.postShotSlideCd > 0) return;
   p.slideDelay = Math.max(2, Math.round((4 - (p.spec.slideStart - 60) * 0.04) * 0.5));
   p.slideHitDone = false;
-  p.stats.slides++;
-  if (p.team === "blue") matchStats.blueSlides++; else matchStats.redSlides++;
 }
 
 function releaseKick(p, forceLob, botTarget) {
@@ -735,17 +763,18 @@ function releaseKick(p, forceLob, botTarget) {
   p.forcedShotAngle = null;
   if (botTarget) ang = Math.atan2(botTarget.y - p.y, botTarget.x - p.x);
   const sweetSpot = 1 + (Math.random() < 0.35 ? (0.25 + Math.random() * 0.2) : 0);
-  const raw = (5.4 + (rating - 60) * 0.16) * PACE * (isLob ? 0.9 : 1.15) * sweetSpot;
+  const raw = (5.4 + (rating - 60) * 0.16) * PACE * (isLob ? 0.9 : 1.15) * sweetSpot * SHOT_BOOST;
   const power = Math.min(SHOT_MAX, raw);
   ball.vx = Math.cos(ang) * power;
   ball.vy = Math.sin(ang) * power;
-  ball.vz = isLob ? 11.2 : 1.8;
+  ball.vz = isLob ? 11.8 : 2.0;
   ball.curve = p.spec.curveDir ? 0.055 : 0;
   ball.shotPower = power;
   ball.shotOrigin = { x: p.x, y: p.y };
+  ball.fromShot = true;
   ball.lowBounces = 0;
   lastPasser = p;
-  p.postShotSlideCd = 30; // 0.5s sem slide após chutar
+  p.postShotSlideCd = 30;
   if (p.isUser) matchStats.shots++;
   p.touchLock = 18;
   ball.owner = null;
@@ -817,7 +846,7 @@ function step() {
         const isStanding = Math.hypot(p.vx, p.vy) < 0.35;
         const wantLob = Boolean(p.spec.canLobStanding && isStanding);
         p.windupLob = wantLob;
-        p.windupTimer = Math.max(4, (wantLob ? Math.round(18 * 2.4) : Math.round(18 * 1.2)) - 6); // -0.1s de delay
+        p.windupTimer = Math.max(4, (wantLob ? Math.round(18 * 2.4) : Math.round(18 * 1.2)) - 6);
         input.kickBuf = 0;
       }
       if (p.windupTimer > 0) {
@@ -833,8 +862,8 @@ function step() {
       let tx = p.laneX, ty = ball.y;
       if (role === "press") {
         tx = ball.x; ty = ball.y;
-        const ballThreat = Math.hypot(ball.vx, ball.vy) > 6.5 && distBall < 100;
-        if (ball.owner !== p && (ballThreat || (ball.owner && ball.owner.team !== p.team && distBall < 74)) && p.slideCd===0 && p.postShotSlideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0 && p.downedTimer===0) {
+        const ballThreat = Math.hypot(ball.vx, ball.vy) > 7.5 && distBall < 82;
+        if (ball.owner !== p && (ballThreat || (ball.owner && ball.owner.team !== p.team && distBall < 58)) && p.slideCd===0 && p.postShotSlideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0 && p.downedTimer===0) {
           p.aimAngle = Math.atan2(ball.y - p.y, ball.x - p.x);
           p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle);
           triggerSlide(p);
@@ -864,15 +893,15 @@ function step() {
     }
 
     if (p.slideDelay === 1) {
-      const distFrames = Math.round(13 + (p.spec.slideDist - 60) * 0.25);
+      const distFrames = Math.round((13 + (p.spec.slideDist - 60) * 0.25) * p.spec.slideDistMult);
       p.slideMax = distFrames; p.slideTimer = distFrames;
-      p.slideCd = Math.max(66, Math.round((96 - (p.spec.slideDist - 60) * 0.45) * 1.45));
-      const slideSpd = (4.7 + (p.spec.slideDist - 60) * 0.06) * PACE * p.spec.slidePowerMult;
+      p.slideCd = Math.max(76, Math.round((96 - (p.spec.slideDist - 60) * 0.45) * 1.65));
+      const slideSpd = (4.7 + (p.spec.slideDist - 60) * 0.06) * PACE * p.spec.slideSpdMult;
       p.vx = p.dirX * slideSpd;
       p.vy = p.dirY * slideSpd;
     }
     if (p.slideTimer === 1) {
-      p.recoverMax = Math.max(38, Math.round((p.spec.getUpSec + 0.15) * 60 * 1.35));
+      p.recoverMax = Math.max(40, Math.round((p.spec.getUpSec + 0.15) * 60 * 1.4));
       p.recoverTimer = p.recoverMax;
     }
 
@@ -890,19 +919,23 @@ function step() {
     if (!ball.owner && p.touchLock===0 && p.downedTimer===0 && ball.z<22 && Math.hypot(ball.x-p.x,ball.y-p.y)<pickupDist) {
       if (p.slideTimer > 0) {
         const sweet = 1 + (Math.random() < 0.35 ? 0.2 : 0);
-        const pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * sweet);
+        const pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * SHOT_BOOST * sweet);
         ball.vx = p.dirX * pwr; ball.vy = p.dirY * pwr;
-        ball.vz = p.spec.slideLob ? 10.6 : 2.2;
+        ball.vz = p.spec.slideLob ? 11.4 : 2.4;
         ball.curve = 0; ball.shotPower = pwr; ball.shotOrigin = { x: p.x, y: p.y };
-        ball.lowBounces = 0;
+        ball.fromShot = true; ball.lowBounces = 0;
         p.postShotSlideCd = 30;
         lastTouch = p; p.touchLock = 18; sfx("kick");
       } else {
-        if (lastTouch && lastTouch.team !== p.team) {
+        if (ball.fromShot && lastTouch && lastTouch.team !== p.team) {
           p.stats.intercepts++;
           if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++;
+          if (isInOwnBox(p, f)) {
+            p.stats.saves++;
+            if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++;
+          }
         }
-        ball.owner = p; ball.curve = 0; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch");
+        ball.owner = p; ball.curve = 0; ball.fromShot = false; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch");
       }
     }
     if (ball.owner === p) {
@@ -911,7 +944,6 @@ function step() {
       ball.y = p.y + p.dirY*(r*0.72) + p.dirX*side;
       ball.vx = p.vx; ball.vy = p.vy;
       ball.spin += Math.hypot(p.vx, p.vy) * 0.014;
-      // Gol com bola (a favor ou contra) ao cruzar a linha da boca do gol
       const gL = -f.goal/2, gR = f.goal/2;
       if (ball.x > gL && ball.x < gR && ball.z <= 26) {
         if (ball.y <= f.y + 4) { ball.owner = null; onGoalScored("blue"); return; }
@@ -933,13 +965,14 @@ function step() {
         tackler.slideHitDone = true;
         slideLockCd = 30;
         if (ball.owner === victim) {
-          ball.owner = null; victim.touchLock = 20; tackler.stats.intercepts++;
-          if (tackler.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++;
+          ball.owner = null; victim.touchLock = 20;
+          tackler.stats.steals++;
+          if (tackler.team === "blue") matchStats.blueSteals++; else matchStats.redSteals++;
         }
         if (victim.acquireAge < 12 && ball.owner === null) {
           ball.vx = tackler.dirX * 4.8 * tackler.spec.slidePowerMult;
           ball.vy = tackler.dirY * 4.8 * tackler.spec.slidePowerMult;
-          ball.vz = tackler.spec.slideLob ? 9.5 : 2.2;
+          ball.vz = tackler.spec.slideLob ? 10.2 : 2.2;
         } else {
           const dmgFactor = Math.max(0.5, tackler.spec.slideDmg / 82);
           const resFactor = Math.max(0.35, (112 - victim.spec.resist) / 38);
@@ -982,13 +1015,19 @@ function step() {
             const pm = Math.hypot(pMove.x, pMove.y) || 1;
             ball.vx = (nx*0.45 + (pMove.x/pm)*0.55) * curSpd * 0.72;
             ball.vy = (ny*0.45 + (pMove.y/pm)*0.55) * curSpd * 0.72;
-            dbgInfo = `RICOCHETE (d=${Math.round(distShot)} >=80%)`;
-          } else {
-            if (lastTouch && lastTouch.team !== p.team) {
+            if (ball.fromShot && lastTouch && lastTouch.team !== p.team) {
               p.stats.intercepts++;
               if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++;
+              if (isInOwnBox(p, f)) { p.stats.saves++; if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++; }
             }
-            ball.owner = p; ball.curve = 0; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch");
+            dbgInfo = `RICOCHETE (d=${Math.round(distShot)} >=80%)`;
+          } else {
+            if (ball.fromShot && lastTouch && lastTouch.team !== p.team) {
+              p.stats.intercepts++;
+              if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++;
+              if (isInOwnBox(p, f)) { p.stats.saves++; if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++; }
+            }
+            ball.owner = p; ball.curve = 0; ball.fromShot = false; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch");
             dbgInfo = `DOMINIO (d=${Math.round(distShot)} <80%)`;
             break;
           }
@@ -1140,7 +1179,7 @@ function draw() {
 
     const user = players.find(p => p.isUser);
     if (user && input.actionHeld) {
-      const aim = input.actionAim !== null ? input.actionAim : user.aimAngle;
+      const aim = input.actionAim !== null ? input.actionAim : (ball.owner === user ? user.aimAngle : Math.atan2(ball.y - user.y, ball.x - user.x));
       const len = ball.owner === user ? 130 : 85;
       const pStart = project25D(user.x, user.y, 4);
       const pEnd = project25D(user.x + Math.cos(aim)*len, user.y + Math.sin(aim)*len, 4);
@@ -1184,7 +1223,6 @@ function draw() {
           drawHair8(ctx, p.spec, -20*s, 0, s, oct, true);
           ctx.restore();
         } else if (p.recoverTimer > 0) {
-          // Pernas contidas (8–10px) com apoio de joelho na subida
           const t = 1 - (p.recoverTimer / Math.max(1, p.recoverMax));
           const legLen = (8 + t * 2) * s;
           const lift = t * 10 * s;
