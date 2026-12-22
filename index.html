@@ -160,7 +160,7 @@
     </div>
 
     <div class="card hidden" id="tab-char">
-      <strong>Atributos (0–99 • porte e hitbox alinhados • sem posição fixa)</strong>
+      <strong>Atributos (0–99 • identidade própria • sem posição fixa)</strong>
       <div class="chars" id="charGrid"></div>
     </div>
 
@@ -219,15 +219,15 @@
 
 <script>
 const PACE = 0.70 * 0.85;
-const SHOT_MAX = 36; // dobro da força máxima anterior (com sub-steps)
+const SHOT_MAX = 36;
 
-// Delays base em segundos (com +20% aplicado no código)
+// Identidades autorais: Kai (raspado), Bruno (cabelo grande), Sol (rosa), Tadeu (bigode), Leo (faixa ninja)
 const ROSTER = [
-  { id: "kai",   name: "Kai",   hair: "#facc15", shirt: "#0ea5e9", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.24, slideDmg: 76, resist: 78, slideKick: 80 },
-  { id: "bruno", name: "Bruno", hair: "#334155", shirt: "#1d4ed8", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 80, slideDist: 96, slideStart: 82, getUpSec: 0.36, slideDmg: 92, resist: 90, slideKick: 93 },
-  { id: "sol",   name: "Sol",   hair: "#ec4899", shirt: "#8b5cf6", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 84, lob: 91, slideDist: 78, slideStart: 86, getUpSec: 0.28, slideDmg: 72, resist: 82, slideKick: 79 },
-  { id: "tadeu", name: "Tadeu", hair: "#b45309", shirt: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.40, slideDmg: 88, resist: 86, slideKick: 89 },
-  { id: "leo",   name: "Leo",   hair: "#e2e8f0", shirt: "#10b981", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.30, slideDmg: 82, resist: 84, slideKick: 86 }
+  { id: "kai",   name: "Kai",   hairStyle: "buzz",  hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.24, slideDmg: 76, resist: 78, slideKick: 80 },
+  { id: "bruno", name: "Bruno", hairStyle: "long",  hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 80, slideDist: 96, slideStart: 82, getUpSec: 0.36, slideDmg: 92, resist: 90, slideKick: 93 },
+  { id: "sol",   name: "Sol",   hairStyle: "punk",  hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 84, lob: 91, slideDist: 78, slideStart: 86, getUpSec: 0.28, slideDmg: 72, resist: 82, slideKick: 79 },
+  { id: "tadeu", name: "Tadeu", hairStyle: "stache",hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.40, slideDmg: 88, resist: 86, slideKick: 89 },
+  { id: "leo",   name: "Leo",   hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.30, slideDmg: 82, resist: 84, slideKick: 86 }
 ];
 
 const FORMATS = {
@@ -295,9 +295,10 @@ function updateEloPill() { document.getElementById("eloPill").textContent = `Elo
 
 const charGrid = document.getElementById("charGrid");
 function renderChars() {
+  const trait = { buzz: "Cabelo raspado", long: "Cabelo longo", punk: "Cabelo rosa", stache: "Bigode", ninja: "Faixa ninja" };
   charGrid.innerHTML = ROSTER.map(c => `
     <button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}">
-      <div class="char-name">${c.name}</div>
+      <div class="char-name">${c.name} <small style="color:var(--muted);font-weight:600">• ${trait[c.hairStyle]}</small></div>
       <div class="stat-line"><span>Vel Livre / Bola</span><strong>${c.spdFree} / ${c.spdBall}</strong></div>
       <div class="stat-line"><span>Chute / Cavada</span><strong>${c.kick} / ${c.lob}</strong></div>
       <div class="stat-line"><span>Slide / Levantar</span><strong>${c.slideDist} / ${c.getUpSec}s</strong></div>
@@ -351,7 +352,7 @@ bindBtn("btnSlide",()=>{input.slideBuf=10;});
 
 const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
 let players = [], ball = {}, score = { blue: 0, red: 0 }, matchStats = { shots: 0, slides: 0, blueTicks: 0, totalTicks: 0 };
-let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalPause = 0, countdownTimer = null;
+let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalPause = 0, countdownTimer = null, botCounter = 0;
 
 function fieldRect() { const f = FORMATS[lockedFormat]; return { x: -f.w/2, y: -f.h/2, w: f.w, h: f.h, goal: f.goal, goalDepth: f.goalDepth, n: f.n }; }
 function project25D(x, y, z = 0) {
@@ -383,14 +384,16 @@ function spawnPositions(keepScore) {
   const f = fieldRect();
   ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.5, owner: null, spin: 0 };
   players = [];
+  let bBot = 0, rBot = 0;
   for (let i = 0; i < f.n; i++) {
     const lane = (i + 1) / (f.n + 1), xx = f.x + f.w * lane;
     const bSpec = i === 0 ? ROSTER.find(x => x.id === selectedChar) : ROSTER[(i + 1) % ROSTER.length];
     const by = f.y + f.h * (i === 0 ? 0.64 : 0.78);
-    players.push({ team: "blue", isUser: i===0, spec: bSpec, slot: i, laneX: xx, x: xx, y: by, vx: 0, vy: 0, dirX: 0, dirY: -1, aimAngle: -Math.PI/2, slideDelay: 0, slideTimer: 0, slideMax: 1, recoverTimer: 0, downedTimer: 0, slideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0 });
+    const bLabel = i === 0 ? "Você" : `Bot ${++bBot}`;
+    players.push({ team: "blue", isUser: i===0, label: bLabel, spec: bSpec, slot: i, laneX: xx, x: xx, y: by, vx: 0, vy: 0, dirX: 0, dirY: -1, aimAngle: -Math.PI/2, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, downedTimer: 0, downedMax: 1, slideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0 });
     const rSpec = ROSTER[(i + 2) % ROSTER.length];
     const ry = f.y + f.h * (i === 0 ? 0.36 : 0.22);
-    players.push({ team: "red", isUser: false, spec: rSpec, slot: i, laneX: xx, x: xx, y: ry, vx: 0, vy: 0, dirX: 0, dirY: 1, aimAngle: Math.PI/2, slideDelay: 0, slideTimer: 0, slideMax: 1, recoverTimer: 0, downedTimer: 0, slideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0 });
+    players.push({ team: "red", isUser: false, label: `Bot ${++rBot}`, spec: rSpec, slot: i, laneX: xx, x: xx, y: ry, vx: 0, vy: 0, dirX: 0, dirY: 1, aimAngle: Math.PI/2, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, downedTimer: 0, downedMax: 1, slideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0 });
   }
   cam.x = 0; cam.y = 45;
 }
@@ -447,7 +450,7 @@ document.getElementById("summaryContinueBtn").onclick = () => {
 
 function onGoalScored(team) {
   if (goalPause > 0) return;
-  goalPause = 90; // ~1.5s para curtir o gol antes do spawn
+  goalPause = 90;
   if (team === "blue") score.blue++; else score.red++;
   updateHud(); sfx("goal"); running = false;
   const el = document.getElementById("countdown");
@@ -456,7 +459,9 @@ function onGoalScored(team) {
 }
 
 function triggerSlide(p) {
-  p.slideDelay = Math.max(8, Math.round((15 - (p.spec.slideStart - 60) * 0.14) * 1.2));
+  // Pré-animação 50% mais rápida para todos
+  p.slideDelay = Math.max(3, Math.round((7 - (p.spec.slideStart - 60) * 0.08) * 0.6));
+  p.slideHitDone = false;
   if (p.isUser) matchStats.slides++;
 }
 
@@ -469,7 +474,7 @@ function releaseKick(p, isLob, botTarget) {
   const power = Math.min(SHOT_MAX, raw);
   ball.vx = Math.cos(ang) * power;
   ball.vy = Math.sin(ang) * power;
-  ball.vz = isLob ? 9.5 : 1.8;
+  ball.vz = isLob ? 10.5 : 1.8;
   if (p.isUser) matchStats.shots++;
   p.touchLock = 18;
   ball.owner = null;
@@ -522,12 +527,11 @@ function step() {
         p.aimAngle += diff * Math.min(1, turnRate);
         p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle);
       }
-
       if (input.slideBuf>0 && p.slideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0 && p.downedTimer===0) {
         triggerSlide(p); input.slideBuf = 0;
       }
       if (ball.owner === p && p.windupTimer === 0 && (keys["Space"]||keys["KeyQ"]||input.kick||input.lob||input.kickBuf>0)) {
-        p.windupTimer = Math.round(18 * 1.2); // ~0,36s
+        p.windupTimer = Math.round(18 * 1.2);
         p.windupLob = Boolean(keys["KeyQ"]||input.lob);
         input.kickBuf = 0;
       }
@@ -536,7 +540,6 @@ function step() {
         if (p.windupTimer === 0 && ball.owner === p) releaseKick(p, p.windupLob, null);
       }
     } else {
-      // IA objetiva: finaliza ao gol, tabela na parede, usa slide/bloqueio e alterna apoio organicamente
       const mates = players.filter(o => o.team===p.team && !o.isUser);
       const closestBot = mates.sort((a,b)=>Math.hypot(ball.x-a.x,ball.y-a.y)-Math.hypot(ball.x-b.x,ball.y-b.y))[0];
       const atkGoalY = p.team==="blue" ? f.y : f.y+f.h;
@@ -546,9 +549,8 @@ function step() {
       let tx = p.laneX, ty = ball.y;
       if (p === closestBot) {
         tx = ball.x; ty = ball.y;
-        // Slide defensivo ou bloqueio de chute forte
-        const ballThreat = Math.hypot(ball.vx, ball.vy) > 6.5 && distBall < 92;
-        if ((ballThreat || (ball.owner && ball.owner.team !== p.team && distBall < 68)) && p.slideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0) {
+        const ballThreat = Math.hypot(ball.vx, ball.vy) > 6.5 && distBall < 96;
+        if ((ballThreat || (ball.owner && ball.owner.team !== p.team && distBall < 74)) && p.slideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0 && p.downedTimer===0) {
           p.aimAngle = Math.atan2(ball.y - p.y, ball.x - p.x);
           p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle);
           triggerSlide(p);
@@ -564,19 +566,11 @@ function step() {
 
       if (ball.owner === p && p.botDecisionCd === 0) {
         p.botDecisionCd = 24;
-        if (distGoal < 330) {
-          releaseKick(p, Math.random() < 0.25, { x: (Math.random()-0.5)*f.goal*0.7, y: atkGoalY });
-        } else if (Math.random() < 0.16) {
-          // Passe tabelado na lateral
-          const wallX = p.x < 0 ? f.x + 12 : f.x + f.w - 12;
-          releaseKick(p, false, { x: wallX, y: p.y + (atkGoalY - p.y)*0.35 });
-        } else {
+        if (distGoal < 330) releaseKick(p, Math.random() < 0.25, { x: (Math.random()-0.5)*f.goal*0.7, y: atkGoalY });
+        else if (Math.random() < 0.16) releaseKick(p, false, { x: p.x < 0 ? f.x + 12 : f.x + f.w - 12, y: p.y + (atkGoalY - p.y)*0.35 });
+        else {
           const freeMate = mates[Math.floor(Math.random()*mates.length)];
-          if (freeMate && Math.abs(atkGoalY - freeMate.y) < Math.abs(atkGoalY - p.y)) {
-            releaseKick(p, Math.random() < 0.35, freeMate);
-          } else {
-            releaseKick(p, false, { x: 0, y: atkGoalY });
-          }
+          releaseKick(p, Math.random() < 0.35, freeMate && Math.abs(atkGoalY - freeMate.y) < Math.abs(atkGoalY - p.y) ? freeMate : { x: 0, y: atkGoalY });
         }
       }
     }
@@ -601,7 +595,6 @@ function step() {
     p.y = Math.max(f.y - f.goalDepth, Math.min(f.y + f.h + f.goalDepth, p.y + p.vy));
     p.stride += Math.hypot(p.vx,p.vy)*0.15;
 
-    // Domínio exige pelo menos ~50% da área da bola dentro da hitbox
     const pickupDist = r + ball.r * 0.35;
     if (!ball.owner && p.touchLock===0 && p.downedTimer===0 && ball.z<18 && Math.hypot(ball.x-p.x,ball.y-p.y)<pickupDist) {
       if (p.slideTimer > 0) {
@@ -617,41 +610,44 @@ function step() {
       ball.x = p.x + p.dirX*(r*0.75) - p.dirY*side;
       ball.y = p.y + p.dirY*(r*0.75) + p.dirX*side;
       ball.vx = p.vx; ball.vy = p.vy;
-      ball.spin += Math.hypot(p.vx, p.vy) * 0.03;
+      ball.spin += Math.hypot(p.vx, p.vy) * 0.012;
     }
   }
 
-  // Colisão jogador x jogador + desarme por slide
+  // Slide: derruba no máximo 1 adversário por carrinho + dano de 1s a 10s
   for (let i=0; i<players.length; i++) for (let j=i+1; j<players.length; j++) {
     const a=players[i], b=players[j], ra=playerRadius(a.spec), rb=playerRadius(b.spec);
-    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.001, minD=ra+rb;
+    const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.001, minD=ra+rb+8;
     if (d<minD) {
-      const nx=dx/d, ny=dy/d, push=Math.min(2.8,(minD-d)*0.4);
+      const nx=dx/d, ny=dy/d, push=Math.min(2.8,(minD-d)*0.35);
       a.x-=nx*push; a.y-=ny*push; b.x+=nx*push; b.y+=ny*push;
-      if (a.team!==b.team && (a.slideTimer>0 || b.slideTimer>0)) {
-        const tackler=a.slideTimer>0?a:b, victim=a.slideTimer>0?b:a;
-        if (ball.owner === victim) {
-          ball.owner = null; victim.touchLock = 18;
-          if (victim.acquireAge < 18) {
-            ball.vx = tackler.dirX * 5.5; ball.vy = tackler.dirY * 5.5; ball.vz = 1.8;
-          } else {
-            const downFrames = Math.max(10, Math.round((26 + (tackler.spec.slideDmg - 60)*0.45) * (1 - (victim.resist - 60)*0.012)));
-            victim.downedTimer = downFrames;
-            ball.vx = tackler.dirX * 7.2; ball.vy = tackler.dirY * 7.2;
-          }
-          sfx("touch");
+      const aSlide = a.slideTimer>0 && !a.slideHitDone && a.team!==b.team && b.downedTimer===0;
+      const bSlide = b.slideTimer>0 && !b.slideHitDone && b.team!==a.team && a.downedTimer===0;
+      if (aSlide || bSlide) {
+        const tackler = aSlide ? a : b, victim = aSlide ? b : a;
+        tackler.slideHitDone = true;
+        if (ball.owner === victim) { ball.owner = null; victim.touchLock = 20; }
+        if (victim.acquireAge < 12 && ball.owner === null) {
+          ball.vx = tackler.dirX * 5.2; ball.vy = tackler.dirY * 5.2; ball.vz = 2.4;
+        } else {
+          const dmgFactor = Math.max(0.25, tackler.spec.slideDmg / 90);
+          const resFactor = Math.max(0.1, (105 - victim.spec.resist) / 45);
+          const sec = Math.max(1, Math.min(10, Math.round(dmgFactor * resFactor * 2.4)));
+          victim.downedMax = sec * 60;
+          victim.downedTimer = victim.downedMax;
+          ball.vx = tackler.dirX * 6.8; ball.vy = tackler.dirY * 6.8; ball.vz = 2.0;
         }
+        sfx("touch");
       }
     }
   }
 
-  // Física da bola com sub-steps para chutes fortes
+  // Bola com sub-steps e quiques realistas de cavada
   if (!ball.owner) {
     const spd = Math.hypot(ball.vx, ball.vy);
     if (spd > SHOT_MAX) { ball.vx = ball.vx/spd*SHOT_MAX; ball.vy = ball.vy/spd*SHOT_MAX; }
     const steps = Math.max(1, Math.ceil(spd / 12));
     const gL = -f.goal/2, gR = f.goal/2;
-
     for (let s=0; s<steps; s++) {
       ball.x += ball.vx / steps; ball.y += ball.vy / steps;
       for (const p of players) {
@@ -672,11 +668,17 @@ function step() {
       if (ball.y + ball.r > f.y + f.h && !(ball.x > gL && ball.x < gR)) { ball.y = f.y + f.h - ball.r; ball.vy *= -0.82; }
     }
     ball.vx *= 0.986; ball.vy *= 0.986;
-    ball.spin += Math.hypot(ball.vx, ball.vy) * 0.015;
-    ball.z = Math.max(0, ball.z + ball.vz); ball.vz = ball.z > 0 ? ball.vz - 0.42 : 0;
+    ball.spin += Math.hypot(ball.vx, ball.vy) * 0.008;
+    if (ball.z > 0 || ball.vz > 0) {
+      ball.z += ball.vz; ball.vz -= 0.44;
+      if (ball.z <= 0) {
+        ball.z = 0;
+        if (Math.abs(ball.vz) > 1.4) { ball.vz = -ball.vz * 0.56; ball.vx *= 0.92; ball.vy *= 0.92; sfx("touch"); }
+        else ball.vz = 0;
+      }
+    }
   }
 
-  // Câmera mais baixa para manter o jogador visível na base
   const user = players.find(p=>p.isUser);
   const base = cfg.camMode==="player"&&user ? user : ball;
   const targetCamY = Math.max(-70, Math.min(220, base.y * 0.45 + 65));
@@ -697,6 +699,9 @@ function drawPolyArc(cx,cy,radX,radY,startA,endA,steps=20) {
   }
   ctx.strokeStyle="rgba(255,255,255,0.85)"; ctx.lineWidth=2.5; ctx.stroke();
 }
+function drawSpot(x,y) {
+  const pt=project25D(x,y); ctx.fillStyle="rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.arc(pt.x,pt.y,Math.max(2,3.5*pt.scale),0,Math.PI*2); ctx.fill();
+}
 
 function drawGoalNet(f, isTop) {
   const gL = -f.goal/2, gR = f.goal/2;
@@ -705,16 +710,12 @@ function drawGoalNet(f, isTop) {
   const p1=project25D(gL,yFront), p2=project25D(gR,yFront), p3=project25D(gR,yBack), p4=project25D(gL,yBack);
   ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.lineTo(p3.x,p3.y); ctx.lineTo(p4.x,p4.y); ctx.closePath();
   ctx.fillStyle = isTop ? "rgba(248,113,113,0.18)" : "rgba(56,189,248,0.18)";
-  ctx.fill();
-  ctx.strokeStyle = isTop ? "#f87171" : "#38bdf8"; ctx.lineWidth = 3; ctx.stroke();
-  for (let k=1; k<7; k++) {
-    const x = gL + (f.goal/7)*k;
-    drawSeg(x, yFront, x, yBack, "rgba(255,255,255,0.35)", 1.5);
-  }
+  ctx.fill(); ctx.strokeStyle = isTop ? "#f87171" : "#38bdf8"; ctx.lineWidth = 3; ctx.stroke();
+  for (let k=1; k<7; k++) { const x = gL + (f.goal/7)*k; drawSeg(x, yFront, x, yBack, "rgba(255,255,255,0.35)", 1.5); }
 }
 
 function drawClassicBall(b) {
-  const pt = project25D(b.x, b.y, b.z), rr = (b.r + b.z*0.08)*pt.scale;
+  const pt = project25D(b.x, b.y, b.z), rr = (b.r + b.z*0.07)*pt.scale;
   const sh = project25D(b.x, b.y, 0);
   ctx.beginPath(); ctx.ellipse(sh.x, sh.y+3*pt.scale, b.r*pt.scale, b.r*0.5*pt.scale, 0, 0, Math.PI*2);
   ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill();
@@ -723,13 +724,28 @@ function drawClassicBall(b) {
   const grad = ctx.createRadialGradient(-rr*0.35,-rr*0.35,rr*0.1,0,0,rr);
   grad.addColorStop(0,"#ffffff"); grad.addColorStop(0.75,"#e2e8f0"); grad.addColorStop(1,"#64748b");
   ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill();
-  ctx.fillStyle="#0f172a";
-  ctx.beginPath(); ctx.arc(0,0,rr*0.32,0,Math.PI*2); ctx.fill();
-  for (let i=0;i<5;i++) {
-    const a = (i*Math.PI*2)/5;
-    ctx.beginPath(); ctx.arc(Math.cos(a)*rr*0.7, Math.sin(a)*rr*0.7, rr*0.18, 0, Math.PI*2); ctx.fill();
-  }
+  ctx.fillStyle="#0f172a"; ctx.beginPath(); ctx.arc(0,0,rr*0.32,0,Math.PI*2); ctx.fill();
+  for (let i=0;i<5;i++) { const a = (i*Math.PI*2)/5; ctx.beginPath(); ctx.arc(Math.cos(a)*rr*0.7, Math.sin(a)*rr*0.7, rr*0.18, 0, Math.PI*2); ctx.fill(); }
   ctx.restore();
+}
+
+function drawHair(ctx, spec, x, y, s) {
+  ctx.fillStyle = spec.hair;
+  if (spec.hairStyle === "buzz") {
+    ctx.beginPath(); ctx.arc(x, y-2*s, 7.2*s, Math.PI, 0); ctx.fill();
+  } else if (spec.hairStyle === "long") {
+    ctx.beginPath(); ctx.arc(x, y-2*s, 9.6*s, Math.PI*0.85, Math.PI*2.15); ctx.fill();
+    ctx.fillRect(x-9.5*s, y-2*s, 4*s, 11*s); ctx.fillRect(x+5.5*s, y-2*s, 4*s, 11*s);
+  } else if (spec.hairStyle === "punk") {
+    ctx.beginPath(); ctx.arc(x, y-3*s, 8.2*s, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x-5*s,y-9*s); ctx.lineTo(x,y-18*s); ctx.lineTo(x+5*s,y-9*s); ctx.fill();
+  } else if (spec.hairStyle === "stache") {
+    ctx.beginPath(); ctx.arc(x, y-2.5*s, 7.6*s, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = spec.hair; ctx.fillRect(x-5.5*s, y+2.2*s, 11*s, 2.8*s);
+  } else if (spec.hairStyle === "ninja") {
+    ctx.beginPath(); ctx.arc(x, y-2*s, 7.5*s, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(x-8.5*s, y-4.5*s, 17*s, 3.2*s);
+  }
 }
 
 function draw() {
@@ -750,59 +766,76 @@ function draw() {
     drawSeg(f.x,0,f.x+f.w,0);
     const stripeH = f.h / stripes;
     drawPolyArc(0, 0, stripeH*1.45, stripeH*1.25, 0, Math.PI*2, 32);
+    drawSpot(0, 0);
 
     const boxW=f.goal*1.85, boxH=f.h*0.16, smW=f.goal*1.15, smH=f.h*0.065;
+    // Topo: área, pequena área, ponto do pênalti e meia-lua conectada à borda da área
     drawSeg(-boxW/2,f.y,boxW/2,f.y); drawSeg(-boxW/2,f.y,-boxW/2,f.y+boxH); drawSeg(boxW/2,f.y,boxW/2,f.y+boxH); drawSeg(-boxW/2,f.y+boxH,boxW/2,f.y+boxH);
     drawSeg(-smW/2,f.y,smW/2,f.y); drawSeg(-smW/2,f.y,-smW/2,f.y+smH); drawSeg(smW/2,f.y,smW/2,f.y+smH); drawSeg(-smW/2,f.y+smH,smW/2,f.y+smH);
-    drawPolyArc(0, f.y+boxH-10, 74, 36, 0.15, Math.PI-0.15, 16);
+    drawSpot(0, f.y + boxH*0.66);
+    drawPolyArc(0, f.y+boxH, 74, 34, 0.08, Math.PI-0.08, 18);
 
+    // Base
     drawSeg(-boxW/2,f.y+f.h,boxW/2,f.y+f.h); drawSeg(-boxW/2,f.y+f.h,-boxW/2,f.y+f.h-boxH); drawSeg(boxW/2,f.y+f.h,boxW/2,f.y+f.h-boxH); drawSeg(-boxW/2,f.y+f.h-boxH,boxW/2,f.y+f.h-boxH);
     drawSeg(-smW/2,f.y+f.h,smW/2,f.y+f.h); drawSeg(-smW/2,f.y+f.h,-smW/2,f.y+f.h-smH); drawSeg(smW/2,f.y+f.h,smW/2,f.y+f.h-smH); drawSeg(-smW/2,f.y+f.h-smH,smW/2,f.y+f.h-smH);
-    drawPolyArc(0, f.y+f.h-boxH+10, 74, 36, Math.PI+0.15, Math.PI*2-0.15, 16);
+    drawSpot(0, f.y + f.h - boxH*0.66);
+    drawPolyArc(0, f.y+f.h-boxH, 74, 34, Math.PI+0.08, Math.PI*2-0.08, 18);
 
-    drawPolyArc(f.x, f.y, 24, 24, 0, Math.PI/2, 8);
-    drawPolyArc(f.x+f.w, f.y, 24, 24, Math.PI/2, Math.PI, 8);
-    drawPolyArc(f.x+f.w, f.y+f.h, 24, 24, Math.PI, Math.PI*1.5, 8);
-    drawPolyArc(f.x, f.y+f.h, 24, 24, Math.PI*1.5, Math.PI*2, 8);
+    // Escanteios
+    drawPolyArc(f.x, f.y, 26, 26, 0, Math.PI/2, 8);
+    drawPolyArc(f.x+f.w, f.y, 26, 26, Math.PI/2, Math.PI, 8);
+    drawPolyArc(f.x+f.w, f.y+f.h, 26, 26, Math.PI, Math.PI*1.5, 8);
+    drawPolyArc(f.x, f.y+f.h, 26, 26, Math.PI*1.5, Math.PI*2, 8);
 
     const items = [...players.map(p=>({k:"p",y:p.y,o:p})), {k:"b",y:ball.y,o:ball}].sort((a,b)=>a.y-b.y);
     for (const it of items) {
       if (it.k === "p") {
-        const p=it.o, pt=project25D(p.x,p.y,0), s=pt.scale*(p.spec.size/94), shirt=p.team==="blue"?p.spec.shirt:"#dc2626";
+        const p=it.o, pt=project25D(p.x,p.y,0), s=pt.scale*(p.spec.size/94);
+        const shirt = p.team==="blue" ? p.spec.shirtBlue : p.spec.shirtRed;
+        const tagColor = p.team==="blue" ? "#38bdf8" : "#f87171";
+
         ctx.beginPath(); ctx.ellipse(pt.x,pt.y+3*s,17*s,8.5*s,0,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill();
         if (p.isUser) { ctx.strokeStyle="#facc15"; ctx.lineWidth=2.6; ctx.stroke(); }
 
         if (p.downedTimer > 0) {
-          ctx.fillStyle=shirt; ctx.fillRect(pt.x-17*s,pt.y-8*s,34*s,11*s);
-          ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-20*s,pt.y-3*s,6.8*s,0,Math.PI*2); ctx.fill();
-          continue;
-        }
-        if (p.slideTimer > 0 || p.recoverTimer > 0) {
+          const secLeft = Math.max(1, Math.ceil(p.downedTimer / 60));
+          const gettingUp = p.downedTimer <= 55;
+          ctx.fillStyle=shirt; ctx.fillRect(pt.x-17*s,pt.y-(gettingUp?13:8)*s,34*s,11*s);
+          ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-20*s,pt.y-(gettingUp?10:3)*s,6.8*s,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle="#facc15"; ctx.font=`800 ${Math.max(10,12*s)}px system-ui`; ctx.textAlign="center";
+          ctx.fillText(String(secLeft), pt.x, pt.y-24*s);
+        } else if (p.slideTimer > 0 || p.recoverTimer > 0) {
           const prog = p.slideTimer > 0 ? 1 - (p.slideTimer / p.slideMax) : 1;
           ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.aimAngle);
           ctx.fillStyle="#0f172a"; ctx.fillRect(-14*s,-4*s,34*s,8*s);
           ctx.fillStyle=shirt; ctx.fillRect(-18*s,-7*s,18*s,14*s);
-          // Mão de apoio ao terminar o slide / levantar
           if (prog > 0.72 || p.recoverTimer > 0) {
             ctx.strokeStyle="#fde68a"; ctx.lineWidth=3*s;
             ctx.beginPath(); ctx.moveTo(-6*s,6*s); ctx.lineTo(-4*s,15*s); ctx.stroke();
           }
           ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-22*s,0,7*s,0,Math.PI*2); ctx.fill();
           ctx.restore();
-          continue;
+        } else {
+          const crouch = p.slideDelay > 0 ? 5*s : 0;
+          const swing=Math.sin(p.stride)*8.5*s;
+          ctx.strokeStyle="#0f172a"; ctx.lineWidth=4.4*s;
+          ctx.beginPath(); ctx.moveTo(pt.x-5.5*s,pt.y-10*s+crouch); ctx.lineTo(pt.x-5.5*s+p.dirX*swing,pt.y+2*s); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pt.x+5.5*s,pt.y-10*s+crouch); ctx.lineTo(pt.x+5.5*s-p.dirX*swing,pt.y+2*s); ctx.stroke();
+          ctx.fillStyle=shirt; ctx.fillRect(pt.x-11*s,pt.y-26*s+crouch,22*s,16*s);
+          ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.2*s;
+          ctx.beginPath(); ctx.moveTo(pt.x-11*s,pt.y-22*s+crouch); ctx.lineTo(pt.x-16*s,pt.y-13*s-swing*0.3); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(pt.x+11*s,pt.y-22*s+crouch); ctx.lineTo(pt.x+16*s,pt.y-13*s+swing*0.3); ctx.stroke();
+          ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-33*s+crouch,7.8*s,0,Math.PI*2); ctx.fill();
+          drawHair(ctx, p.spec, pt.x, pt.y-33*s+crouch, s);
         }
 
-        const crouch = p.slideDelay > 0 ? 5*s : 0;
-        const swing=Math.sin(p.stride)*8.5*s;
-        ctx.strokeStyle="#0f172a"; ctx.lineWidth=4.4*s;
-        ctx.beginPath(); ctx.moveTo(pt.x-5.5*s,pt.y-10*s+crouch); ctx.lineTo(pt.x-5.5*s+p.dirX*swing,pt.y+2*s); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(pt.x+5.5*s,pt.y-10*s+crouch); ctx.lineTo(pt.x+5.5*s-p.dirX*swing,pt.y+2*s); ctx.stroke();
-        ctx.fillStyle=shirt; ctx.fillRect(pt.x-11*s,pt.y-26*s+crouch,22*s,16*s);
-        ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.2*s;
-        ctx.beginPath(); ctx.moveTo(pt.x-11*s,pt.y-22*s+crouch); ctx.lineTo(pt.x-16*s,pt.y-13*s-swing*0.3); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(pt.x+11*s,pt.y-22*s+crouch); ctx.lineTo(pt.x+16*s,pt.y-13*s+swing*0.3); ctx.stroke();
-        ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-33*s+crouch,7.8*s,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle=p.spec.hair; ctx.beginPath(); ctx.arc(pt.x,pt.y-35.5*s+crouch,7.6*s,Math.PI,0); ctx.fill();
+        // Tag pequena acima do jogador na cor do time
+        ctx.font = `700 ${Math.max(9, 10.5*pt.scale)}px system-ui`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(8,18,30,0.72)";
+        ctx.fillRect(pt.x - 24*pt.scale, pt.y - 59*pt.scale, 48*pt.scale, 13*pt.scale);
+        ctx.fillStyle = tagColor;
+        ctx.fillText(p.label, pt.x, pt.y - 49*pt.scale);
       } else {
         drawClassicBall(it.o);
       }
