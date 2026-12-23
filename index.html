@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.2 (2.5D)</title>
+  <title>Arena Draft • V2.3 (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -64,7 +64,6 @@
     .cmp-label { text-align: center; color: var(--muted); font-weight: 700; }
     .cmp-red { color: #f87171; font-weight: 900; text-align: right; }
 
-    /* HOME SEM BARRA DE ROLAGEM: trava em 100dvh */
     .menu {
       height: 100dvh; max-height: 100dvh; overflow: hidden;
       padding: 12px 16px; gap: 10px;
@@ -76,17 +75,22 @@
     .pill { background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; color: var(--accent-2); font-weight: 800; }
     button.pill-btn { background: var(--panel); color: var(--text); border: 1.5px solid var(--accent-2); padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; }
 
-    .home-shell { display: flex; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+    .home-shell { position: relative; display: flex; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+    .sidebar-backdrop { position: fixed; inset: 0; z-index: 29; background: transparent; }
     .player-sidebar {
-      width: 248px; flex-shrink: 0;
+      position: relative; z-index: 30;
+      width: 256px; flex-shrink: 0;
       background: var(--panel); border: 2px solid var(--accent-2); border-radius: 18px;
-      padding: 14px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
-    .player-sidebar .side-title { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent-2); font-weight: 900; }
-    .player-sidebar button { width: 100%; text-align: left; padding: 10px 12px; font-size: 0.84rem; }
+    .sidebar-toggle-head {
+      width: 100%; text-align: left; padding: 10px 12px; font-size: 0.82rem;
+      background: var(--panel-2); border: 1.5px solid var(--accent-2); color: var(--accent-2);
+      border-radius: 12px; font-weight: 900;
+    }
+    .player-sidebar button.item-btn { width: 100%; text-align: left; padding: 10px 12px; font-size: 0.84rem; }
     .home-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 
-    /* 6 blocos idênticos (2x3) que se ajustam à tela sem scroll */
     .hub-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -109,35 +113,19 @@
       cursor: pointer;
       min-height: 0;
       color: var(--text);
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      transition: border-color 0.14s ease, background 0.14s ease;
     }
     .hub-tile:hover, .hub-tile:focus-visible {
-      transform: translateY(-2px);
       border-color: var(--accent-2);
       background: var(--panel-2);
       outline: none;
     }
-    .hub-icon {
-      font-size: clamp(2rem, 4.2vh, 2.75rem);
-      line-height: 1;
-      background: transparent;
-      border: none;
-    }
-    .hub-title {
-      font-size: clamp(1rem, 2.4vh, 1.32rem);
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
+    .hub-icon { font-size: clamp(2rem, 4.2vh, 2.75rem); line-height: 1; }
+    .hub-title { font-size: clamp(1rem, 2.4vh, 1.32rem); font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; }
 
     .home-footer {
-      flex-shrink: 0;
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      letter-spacing: 0.6px;
-      padding-top: 6px;
-      border-top: 1px solid var(--border);
+      flex-shrink: 0; text-align: center; font-size: 0.72rem; color: var(--muted);
+      letter-spacing: 0.6px; padding-top: 6px; border-top: 1px solid var(--border);
     }
 
     .subscreen {
@@ -192,14 +180,7 @@
     .chat-msg { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.85rem; }
     .chat-msg.me { border-color: var(--accent); background: rgba(34, 197, 94, 0.12); }
 
-    .bottom-dock {
-      margin-top: auto;
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 6px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
+    .bottom-dock { margin-top: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
     .bottom-dock button { padding: 9px 6px; font-size: 0.78rem; }
 
     .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; background: #071322; }
@@ -223,7 +204,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.2 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">V2.3 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -244,61 +225,44 @@
     </div>
   </div>
 
-  <!-- HOME V2.2: Sem scroll, sem borda nos ícones, sem descrições, 6 cards iguais em CAIXA ALTA -->
+  <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+  <!-- HOME V2.3 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.2</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.3</small></h1>
       <div class="row">
-        <button class="pill-btn" id="profileSidebarBtn">Jogador: Você ▾</button>
+        <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
+        <button class="primary" id="quickLoginBtn">Fazer login</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
       </div>
     </div>
 
     <div class="home-shell" id="homeShell">
-      <!-- Sidebar apenas com itens extras (zero redundância com a Home) -->
       <aside class="player-sidebar hidden" id="playerSidebar">
-        <div class="side-title">Menu Pessoal</div>
-        <button id="toggleThemeBtn">Tema: Escuro</button>
-        <button id="termsBtn">Termos de Uso</button>
-        <button id="bugsBtn">Sugestões e Bugs</button>
-        <button id="logoffBtn">Sair / Logoff</button>
-        <button class="secondary" id="closeSidebarBtn">Recolher</button>
+        <button class="sidebar-toggle-head" id="sidebarHeaderToggle">Jogador: Guest-00000 ▴</button>
+        <button class="item-btn" id="toggleThemeBtn">Tema: Escuro</button>
+        <button class="item-btn" id="termsBtn">Termos de Uso</button>
+        <button class="item-btn" id="bugsBtn">Sugestões e Bugs</button>
+        <button class="item-btn" id="sidebarLoginOrLogoutBtn">Fazer login</button>
       </aside>
 
       <div class="home-main">
         <div class="hub-grid">
-          <button class="hub-tile" data-open="play">
-            <div class="hub-icon">⚽</div>
-            <div class="hub-title">JOGAR</div>
-          </button>
-          <button class="hub-tile" data-open="stats">
-            <div class="hub-icon">🏆</div>
-            <div class="hub-title">RANKINGS</div>
-          </button>
-          <button class="hub-tile" data-open="history">
-            <div class="hub-icon">📋</div>
-            <div class="hub-title">HISTÓRICO</div>
-          </button>
-          <button class="hub-tile" data-open="news">
-            <div class="hub-icon">📰</div>
-            <div class="hub-title">NOTÍCIAS</div>
-          </button>
-          <button class="hub-tile" data-open="community">
-            <div class="hub-icon">💬</div>
-            <div class="hub-title">COMUNIDADE</div>
-          </button>
-          <button class="hub-tile" data-open="cfg">
-            <div class="hub-icon">⚙️</div>
-            <div class="hub-title">CONFIGURAÇÕES</div>
-          </button>
+          <button class="hub-tile" data-open="play"><div class="hub-icon">⚽</div><div class="hub-title">JOGAR</div></button>
+          <button class="hub-tile" data-open="stats"><div class="hub-icon">🏆</div><div class="hub-title">RANKINGS</div></button>
+          <button class="hub-tile" data-open="history"><div class="hub-icon">📋</div><div class="hub-title">HISTÓRICO</div></button>
+          <button class="hub-tile" data-open="news"><div class="hub-icon">📰</div><div class="hub-title">NOTÍCIAS</div></button>
+          <button class="hub-tile" data-open="community"><div class="hub-icon">💬</div><div class="hub-title">COMUNIDADE</div></button>
+          <button class="hub-tile" data-open="cfg"><div class="hub-icon">⚙️</div><div class="hub-title">CONFIGURAÇÕES</div></button>
         </div>
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.2 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.3 BETA</div>
   </div>
 
-  <!-- MODAL SIMPLES (Termos / Sugestões) -->
+  <!-- MODAL -->
   <div class="summary-overlay hidden" id="infoModal">
     <div class="summary-card">
       <div class="row" style="justify-content:space-between;"><strong id="infoModalTitle">Informação</strong><button id="closeInfoModalBtn">Fechar</button></div>
@@ -306,15 +270,15 @@
     </div>
   </div>
 
-  <!-- TELA INTEIRA: JOGAR -->
+  <!-- JOGAR -->
   <div class="subscreen hidden" id="screen-play">
     <div class="topbar"><strong>Jogar</strong><button data-back="home">Voltar ao Início</button></div>
     <div class="card">
       <strong>Escolha o modo</strong>
       <div class="modes" id="modeGrid">
-        <button class="mode-card active" data-mode="Competitivo"><strong>Competitivo</strong><br><small style="color:var(--muted)">Ranqueada, Torneio &amp; Torneio por Equipes</small></button>
-        <button class="mode-card" data-mode="Sala Aberta"><strong>Sala Aberta</strong><br><small style="color:var(--muted)">3 min placar livre • sem bots • sem stats</small></button>
-        <button class="mode-card" data-mode="Treino"><strong>Treino</strong><br><small style="color:var(--muted)">Sem cronômetro • com ou sem bots</small></button>
+        <button class="mode-card active" data-mode="Competitivo"><strong>Competitivo</strong><br><small style="color:var(--muted)">Apenas contas logadas • 100% humanos</small></button>
+        <button class="mode-card" data-mode="Sala Aberta"><strong>Sala Aberta</strong><br><small style="color:var(--muted)">3 min placar livre • liberado para Guest</small></button>
+        <button class="mode-card" data-mode="Treino"><strong>Treino</strong><br><small style="color:var(--muted)">Sem cronômetro • liberado para Guest</small></button>
       </div>
       <div class="rooms hidden" id="openRooms">
         <button class="room-pill active" data-fmt="3v3">Sala #1 • 3v3</button>
@@ -326,30 +290,25 @@
         <div id="readyActionGroup" class="row hidden">
           <button class="primary" id="readyStartBtn">Pronto</button>
           <button class="secondary" id="pickCharFromPlayBtn">Selecionar Personagem</button>
-          <span class="pill" id="selectedCharBadge">Atual: Kai</span>
+          <span class="pill" id="selectedCharBadge">Kai</span>
         </div>
         <label id="specWrap" class="hidden"><input type="checkbox" id="specToggle" /> Espectador</label>
         <label id="trainBotsWrap" class="hidden"><input type="checkbox" id="trainBotsToggle" /> Bots no Treino</label>
         <label id="telemetryWrap" class="hidden"><input type="checkbox" id="telemetryToggle" /> Telemetria (80%)</label>
       </div>
-      <p id="tourneyInfo" style="font-size:0.84rem;color:var(--accent-2);margin:10px 0 0;">Servidor SA • Horário de Brasília • Copa padrão: 20:00 BRT</p>
+      <p id="tourneyInfo" style="font-size:0.84rem;color:var(--accent-2);margin:10px 0 0;"></p>
     </div>
     <div class="bottom-dock">
-      <button data-open="play" class="active-tab">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg">Config.</button>
+      <button data-open="play" class="active-tab">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg">Config.</button>
     </div>
   </div>
 
-  <!-- TELA INTEIRA: COMPETITIVO -->
+  <!-- COMPETITIVO -->
   <div class="subscreen hidden" id="screen-comp">
     <div class="topbar">
-      <strong>Competitivo • SA (Brasília)</strong>
+      <strong>Competitivo • 100% Humanos (Sem Espectador)</strong>
       <div class="row">
-        <span class="pill" id="compSelectedCharPill">Personagem: Kai</span>
+        <span class="pill" id="compSelectedCharPill">Kai</span>
         <button class="secondary" id="compPickCharBtn">Selecionar Personagem</button>
         <button data-back="play">Voltar</button>
       </div>
@@ -359,38 +318,27 @@
       <button class="secondary" id="compSubSoloCupBtn">Torneio (Avulso)</button>
       <button class="secondary" id="compSubTeamCupBtn">Torneio por Equipes (Máx. 5)</button>
     </div>
-
     <div id="compRankedPanel" class="card">
-      <strong>Busca de Partida Ranqueada (SA)</strong>
-      <p class="note">Sem servidor dedicado, a busca fica em espera local e exibe as filas ativas.</p>
+      <strong>Busca Ranqueada</strong>
+      <p class="note">Estilo Rocket League: se alguém desconectar, o time segue em desvantagem numérica; abandono recorrente gera penalidade.</p>
       <div class="row" style="margin-top:8px;">
         <button class="primary" id="toggleQueueBtn">Buscar Partida Ranqueada</button>
         <span class="pill" id="queueStatusPill">Status: Ocioso</span>
       </div>
       <div class="history-list" id="queueLobbyList"></div>
     </div>
-
     <div id="compSoloCupPanel" class="card hidden">
-      <strong>Torneio por Horário (Avulso • estilo Soccer Battle)</strong>
+      <strong>Torneio por Horário (Avulso)</strong>
       <div class="cup-grid">
         <div class="cup-card">
-          <strong>Copa Brasília 20:00 (SA)</strong>
-          <small style="color:var(--muted)">Hoje • 20:00 BRT • 12/16 jogadores</small>
-          <small style="color:var(--accent-2)">Inscrição fecha 2 min antes • MD1 (Final MD3)</small>
-          <button class="primary" id="joinSoloCupBtn">Inscrever-se (20:00 BRT)</button>
-        </div>
-        <div class="cup-card">
-          <strong>Madrugada Cup 22:00 (SA)</strong>
-          <small style="color:var(--muted)">Hoje • 22:00 BRT • 6/16 jogadores</small>
-          <small style="color:var(--muted)">Abre em breve • Chaveamento rápido</small>
-          <button class="secondary" id="simSoloCupMatchBtn">Treinar Chave Agora (Bots)</button>
+          <strong id="soloCupTitle">Copa SA • 20:00 BRT</strong>
+          <small style="color:var(--muted)">100% humanos • Inscrição fecha 2 min antes</small>
+          <button class="primary" id="joinSoloCupBtn">Inscrever-se</button>
         </div>
       </div>
     </div>
-
     <div id="compTeamCupPanel" class="card hidden">
-      <strong>Torneio por Equipes • Teto: 5 Jogadores • Elegibilidade: 24h na equipe</strong>
-      <p class="note">Sem nome de equipe: crie uma equipe para gerar o código (você vira o Capitão) ou entre por código. Para jogar torneio oficial, cada jogador precisa estar há pelo menos 24 horas na equipe.</p>
+      <strong>Torneio por Equipes • Teto: 5 Jogadores • Elegibilidade: 24h</strong>
       <div class="row" style="margin-top:8px;">
         <button class="primary" id="createTeamCodeBtn">Criar Equipe &amp; Gerar Código</button>
         <input id="joinTeamCodeInput" type="text" placeholder="Código da equipe" maxlength="10" />
@@ -398,28 +346,19 @@
         <span class="pill" id="teamCodePill">Código: —</span>
       </div>
       <div class="roster-box" id="teamRosterBox">Nenhuma equipe ativa ainda.</div>
-      <div class="row" style="margin-top:10px;">
-        <button class="primary" id="startTeamCupMatchBtn">Jogar Chave 4v4 (Bots)</button>
-      </div>
     </div>
-
     <div class="bottom-dock">
-      <button data-open="play" class="active-tab">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg">Config.</button>
+      <button data-open="play" class="active-tab">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg">Config.</button>
     </div>
   </div>
 
-  <!-- TELA INTEIRA: SELECIONAR PERSONAGEM -->
+  <!-- PERSONAGEM -->
   <div class="subscreen hidden" id="screen-char">
     <div class="topbar"><strong>Selecionar Personagem</strong><button id="charBackBtn">Confirmar &amp; Voltar</button></div>
     <div class="card"><div class="chars" id="charGrid"></div></div>
   </div>
 
-  <!-- TELA INTEIRA: RANKINGS (EQUIPES & JOGADORES) -->
+  <!-- RANKINGS -->
   <div class="subscreen hidden" id="screen-stats">
     <div class="topbar"><strong>Rankings</strong><button data-back="home">Voltar ao Início</button></div>
     <div class="card">
@@ -429,104 +368,78 @@
           <button id="rankPlayersTabBtn">Jogadores</button>
         </div>
         <div class="row" style="gap:6px;">
-          <button class="active-tab" data-stat="pts">Pts</button>
-          <button data-stat="gf">Gols</button>
-          <button data-stat="cs">CS</button>
-          <button id="exportStatsBtn">Exportar JSON</button>
+          <button class="active-tab" data-stat="pts">Pts</button><button data-stat="gf">Gols</button><button data-stat="cs">CS</button><button id="exportStatsBtn">Exportar JSON</button>
         </div>
       </div>
-      <table id="teamsTableWrap">
-        <thead><tr><th>#</th><th>Equipe</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>CS</th><th>Pts</th></tr></thead>
-        <tbody id="statsBody"></tbody>
-      </table>
-      <table id="playersTableWrap" class="hidden">
-        <thead><tr><th>#</th><th>Jogador</th><th>Elo SA</th><th>Gols</th><th>Assist.</th><th>MVPs</th></tr></thead>
-        <tbody id="playersRankBody"></tbody>
-      </table>
+      <table id="teamsTableWrap"><thead><tr><th>#</th><th>Equipe</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>CS</th><th>Pts</th></tr></thead><tbody id="statsBody"></tbody></table>
+      <table id="playersTableWrap" class="hidden"><thead><tr><th>#</th><th>Jogador</th><th>Elo</th><th>Gols</th><th>Assist.</th><th>MVPs</th></tr></thead><tbody id="playersRankBody"></tbody></table>
     </div>
-    <div class="bottom-dock">
-      <button data-open="play">Jogar</button>
-      <button data-open="stats" class="active-tab">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg">Config.</button>
-    </div>
+    <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats" class="active-tab">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg">Config.</button></div>
   </div>
 
-  <!-- TELA INTEIRA: HISTÓRICO -->
+  <!-- HISTÓRICO -->
   <div class="subscreen hidden" id="screen-history">
     <div class="topbar"><strong>Histórico de Partidas</strong><button data-back="home">Voltar ao Início</button></div>
     <div class="card">
       <div class="row" style="justify-content:space-between;"><strong>Partidas Recentes</strong><button id="clearHistoryBtn">Limpar</button></div>
       <div class="history-list" id="historyList"></div>
     </div>
-    <div class="bottom-dock">
-      <button data-open="play">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history" class="active-tab">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg">Config.</button>
-    </div>
+    <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history" class="active-tab">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg">Config.</button></div>
   </div>
 
-  <!-- TELA INTEIRA: NOTÍCIAS -->
+  <!-- NOTÍCIAS -->
   <div class="subscreen hidden" id="screen-news">
-    <div class="topbar"><strong>Notícias &amp; Destaques (SA)</strong><button data-back="home">Voltar ao Início</button></div>
+    <div class="topbar"><strong>Notícias &amp; Destaques</strong><button data-back="home">Voltar ao Início</button></div>
     <div class="card">
       <div class="row" style="justify-content:space-between;"><strong>Boletim Automático</strong><button id="refreshNewsBtn">Atualizar Resumo</button></div>
       <div class="history-list" id="newsList"></div>
     </div>
-    <div class="bottom-dock">
-      <button data-open="play">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news" class="active-tab">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg">Config.</button>
-    </div>
+    <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news" class="active-tab">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg">Config.</button></div>
   </div>
 
-  <!-- TELA INTEIRA: COMUNIDADE (CHAT + DISCORD) -->
+  <!-- COMUNIDADE -->
   <div class="subscreen hidden" id="screen-community">
     <div class="topbar">
       <strong>Comunidade</strong>
-      <button class="discord-btn" id="discordLinkBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.11 13.11 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028ZM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418Z"/></svg>
-        Entrar no Discord
-      </button>
+      <div class="row">
+        <button class="discord-btn" id="discordLinkBtn">Entrar no Discord</button>
+        <button data-back="home">Voltar ao Início</button>
+      </div>
     </div>
     <div class="card">
       <div class="row">
         <select id="dmPeerSelect">
           <option value="Capitão SA">DM: Capitão SA</option>
-          <option value="Lobby Geral">Lobby Geral (SA)</option>
-          <option value="Copa 20h">Grupo Copa 20:00 BRT</option>
+          <option value="Lobby Geral">Lobby Geral</option>
+          <option value="Copa 20h">Grupo Copa</option>
         </select>
         <input id="dmInput" type="text" placeholder="Escrever mensagem..." style="flex:1;min-width:180px;" />
         <button class="primary" id="sendDmBtn">Enviar</button>
       </div>
       <div class="chat-box" id="chatBox"></div>
-      <p class="note">Chat salvo localmente. Quando criar o servidor do Discord, substitua o link no botão acima para direcionar sugestões, bugs e times.</p>
+      <p class="note" id="chatGuestNote">Convidados podem apenas visualizar o chat. Faça login para enviar mensagens.</p>
     </div>
-    <div class="bottom-dock">
-      <button data-open="play">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community" class="active-tab">Comunidade</button>
-      <button data-open="cfg">Config.</button>
-    </div>
+    <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community" class="active-tab">Comunidade</button><button data-open="cfg">Config.</button></div>
   </div>
 
-  <!-- TELA INTEIRA: CONFIGURAÇÕES -->
+  <!-- CONFIGURAÇÕES -->
   <div class="subscreen hidden" id="screen-cfg">
     <div class="topbar"><strong>Configurações</strong><button data-back="home">Voltar ao Início</button></div>
     <div class="card">
-      <strong>Geral, Controles &amp; Notificações</strong>
+      <strong>Geral, Fuso Horário &amp; Notificações</strong>
       <div class="row" style="margin-top:8px;">
         <label>Servidor: <select id="regionSelect"><option value="SA" selected>América do Sul</option><option value="EU">Europa</option><option value="NA">América do Norte</option></select></label>
+        <label>Fuso:
+          <select id="tzSelect">
+            <option value="-3|São Paulo (BRT)" selected>São Paulo (BRT • UTC-3)</option>
+            <option value="-3|Buenos Aires (ART)">Buenos Aires (ART • UTC-3)</option>
+            <option value="-5|Nova York (EST)">Nova York (EST • UTC-5)</option>
+            <option value="-8|Los Angeles (PST)">Los Angeles (PST • UTC-8)</option>
+            <option value="0|Londres (GMT)">Londres (GMT • UTC+0)</option>
+            <option value="0|Lisboa (WET)">Lisboa (WET • UTC+0)</option>
+            <option value="9|Tóquio (JST)">Tóquio (JST • UTC+9)</option>
+          </select>
+        </label>
         <label>Câmera: <select id="cfgCamMode"><option value="ball" selected>Bola (2.5D)</option><option value="player">Jogador (2.5D)</option></select></label>
         <label>Distância: <input id="cfgZoom" type="range" min="1.05" max="1.48" step="0.02" value="1.25" /></label>
         <label>Volume: <input id="cfgVol" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
@@ -538,40 +451,23 @@
     <div class="card">
       <strong>Conta &amp; Login</strong>
       <div class="account-box">
-        <input id="nickInput" type="text" placeholder="Nome de jogador" maxlength="18" />
-        <input id="emailInput" type="email" placeholder="E-mail para recuperação" />
-        <button class="primary" id="saveProfileBtn">Salvar Sessão</button>
+        <input id="nickInput" type="text" placeholder="Nome de jogador (mín. 3 letras)" maxlength="18" />
+        <input id="emailInput" type="email" placeholder="E-mail para login" />
+        <button class="primary" id="saveProfileBtn">Entrar / Salvar Conta</button>
         <button id="sendCodeBtn">Gerar Código</button>
         <button id="bioAuthBtn">Biometria Local</button>
       </div>
-      <div class="note" id="accountStatus">Sessão local ativa. Use Exportar JSON em Rankings para backup gratuito.</div>
+      <div class="note" id="accountStatus">Modo convidado ativo. Faça login para Competitivo, Ranking e Chat.</div>
     </div>
-    <div class="bottom-dock">
-      <button data-open="play">Jogar</button>
-      <button data-open="stats">Rankings</button>
-      <button data-open="history">Histórico</button>
-      <button data-open="news">Notícias</button>
-      <button data-open="community">Comunidade</button>
-      <button data-open="cfg" class="active-tab">Config.</button>
-    </div>
+    <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg" class="active-tab">Config.</button></div>
   </div>
 
-  <!-- TELA DE JOGO -->
+  <!-- JOGO -->
   <div class="screen hidden" id="gameScreen">
-    <div class="hud-tl">
-      <div class="score" id="hudScore">AZUL 0 x 0 VERM</div>
-      <div class="clock" id="hudClock">03:00 • COMPETITIVO</div>
-    </div>
+    <div class="hud-tl"><div class="score" id="hudScore">AZUL 0 x 0 VERM</div><div class="clock" id="hudClock">03:00 • SALA ABERTA</div></div>
     <div class="telemetry hidden" id="telemetryHud">ALERTA 80% • aguardando impacto</div>
-    <div class="hud-tr">
-      <button id="toggleSpecHudBtn">Esp.: OFF</button>
-      <button id="backMenuBtn">Sair</button>
-      <button class="primary" id="rematchBtn">Nova</button>
-    </div>
-    <div class="stage">
-      <canvas id="canvas" width="1024" height="768"></canvas>
-      <div class="countdown hidden" id="countdown">3</div>
-    </div>
+    <div class="hud-tr"><button id="toggleSpecHudBtn">Esp.: OFF</button><button id="backMenuBtn">Sair</button><button class="primary" id="rematchBtn">Nova</button></div>
+    <div class="stage"><canvas id="canvas" width="1024" height="768"></canvas><div class="countdown hidden" id="countdown">3</div></div>
     <div class="touch-ui" id="touchUi">
       <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
       <div class="pad"><button class="tbtn slide-mode" id="btnAction">SLIDE</button></div>
@@ -581,33 +477,32 @@
 <script>
 const PACE = 0.70 * 0.85, SHOT_MAX = 40, SLIDE_KICK_MAX = 48, SHOT_BOOST = 1.10;
 const ROSTER = [
-  { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.50, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.50, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0 },
-  { id: "sol", name: "Sol", hairStyle: "punk", hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, slideSpdMult: 0.38, slideDistMult: 2.20, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 1 },
-  { id: "tadeu", name: "Tadeu", hairStyle: "stache", hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, slideSpdMult: 0.50, slideDistMult: 2.90, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "leo", name: "Leo", hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.50, slideDistMult: 2.15, slideDelayMult: 2.0, canLobStanding: false, slideLob: true, curveDir: 0 }
+  { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
+  { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.46, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0 },
+  { id: "sol", name: "Sol", hairStyle: "punk", hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, slideSpdMult: 0.50, slideDistMult: 2.20, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 1 },
+  { id: "tadeu", name: "Tadeu", hairStyle: "stache", hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, slideSpdMult: 0.42, slideDistMult: 2.90, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
+  { id: "leo", name: "Leo", hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.36, slideDistMult: 2.15, slideDelayMult: 1.5, canLobStanding: false, slideLob: true, curveDir: 0 }
 ];
 const FORMATS = { "3v3": { n: 3, w: 620, h: 740, goal: 146, goalDepth: 46 }, "4v4": { n: 4, w: 680, h: 820, goal: 171, goalDepth: 54 }, "5v5": { n: 5, w: 740, h: 900, goal: 198, goalDepth: 62 } };
 
-let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", region = "SA", statTab = "pts", rankScope = "teams";
+let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Sala Aberta", region = "SA", tzOffset = -3, tzLabel = "São Paulo (BRT)", statTab = "pts";
 let charReturnScreen = "play", isSpectator = false, trainWithBots = false, showTelemetry = false;
 let eloByRegion = { SA: 1200, EU: 1200, NA: 1200 };
 let cfg = { camMode: "ball", zoom: 1.25, vol: 0.7, joy: "normal", notifDm: true, theme: "dark" };
-let pendingSummaryAction = null, queueSearching = false, queueTimer = null;
-let teamRoster = null; // { code, captain, members, createdAt }
+let pendingSummaryAction = null, queueSearching = false, queueTimer = null, teamRoster = null;
 
-const PROFILE_KEY = "arena_draft_profile_v1", STATS_KEY = "arena_draft_team_stats_v1", HISTORY_KEY = "arena_draft_history_v1", CHAT_KEY = "arena_draft_chat_v1", TEAM_KEY = "arena_draft_team_v1";
-let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || { nick: "Você", email: "", verified: false, bioEnabled: false, lastCode: "" };
+const PROFILE_KEY = "arena_draft_profile_v2", STATS_KEY = "arena_draft_team_stats_v1", HISTORY_KEY = "arena_draft_history_v1", CHAT_KEY = "arena_draft_chat_v1", TEAM_KEY = "arena_draft_team_v1";
+const guestCode = "Guest-" + String(Math.floor(10000 + Math.random() * 90000));
+let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || { loggedIn: false, guestId: guestCode, nick: guestCode, email: "", verified: false, bioEnabled: false };
 let teamTable = JSON.parse(localStorage.getItem(STATS_KEY) || "null") || [
-  { name: "Azul (Você)", j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, cs: 0, pts: 0, me: true },
   { name: "Sul-Atlético", j: 8, v: 5, e: 1, d: 2, gp: 16, gc: 10, cs: 3, pts: 16 },
   { name: "Istambul SC", j: 8, v: 4, e: 2, d: 2, gp: 13, gc: 9, cs: 4, pts: 14 },
   { name: "Norte Utd", j: 7, v: 2, e: 1, d: 4, gp: 9, gc: 14, cs: 1, pts: 7 }
 ];
 let matchHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
 let chatMessages = JSON.parse(localStorage.getItem(CHAT_KEY) || "null") || [
-  { peer: "Copa 20h", author: "Sistema", text: "Copa Brasília (SA) marcada para hoje às 20:00 BRT.", mine: false },
-  { peer: "Capitão SA", author: "Capitão SA", text: "Se for montar equipe (máx. 5), me manda o código por aqui.", mine: false }
+  { peer: "Copa 20h", author: "Sistema", text: "Copa SA marcada para 20:00 BRT (ajuste seu fuso em Configurações).", mine: false },
+  { peer: "Capitão SA", author: "Capitão SA", text: "Lembrando: equipes têm teto de 5 jogadores e 24h de elegibilidade.", mine: false }
 ];
 teamRoster = JSON.parse(localStorage.getItem(TEAM_KEY) || "null");
 
@@ -631,80 +526,104 @@ function showScreen(name) {
 }
 
 document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => {
-  document.getElementById("playerSidebar").classList.add("hidden");
+  toggleSidebar(false);
   showScreen(btn.dataset.open);
 }));
 document.querySelectorAll("[data-back]").forEach(btn => btn.addEventListener("click", () => showScreen(btn.dataset.back)));
 
 function toggleSidebar(force) {
-  const sb = document.getElementById("playerSidebar");
+  const sb = document.getElementById("playerSidebar"), bd = document.getElementById("sidebarBackdrop");
   const open = typeof force === "boolean" ? force : sb.classList.contains("hidden");
   sb.classList.toggle("hidden", !open);
+  bd.classList.toggle("hidden", !open);
 }
 document.getElementById("profileSidebarBtn").onclick = () => toggleSidebar();
-document.getElementById("closeSidebarBtn").onclick = () => toggleSidebar(false);
+document.getElementById("sidebarHeaderToggle").onclick = () => toggleSidebar(false);
+document.getElementById("sidebarBackdrop").onclick = () => toggleSidebar(false);
 
-// Itens extras da sidebar (sem redundância com a Home)
 function openInfoModal(title, bodyHtml) {
   document.getElementById("infoModalTitle").textContent = title;
   document.getElementById("infoModalBody").innerHTML = bodyHtml;
-  const m = document.getElementById("infoModal");
-  m.classList.remove("hidden"); requestAnimationFrame(() => m.classList.add("open"));
+  const m = document.getElementById("infoModal"); m.classList.remove("hidden"); requestAnimationFrame(() => m.classList.add("open"));
 }
-document.getElementById("closeInfoModalBtn").onclick = () => {
-  const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden");
-};
+document.getElementById("closeInfoModalBtn").onclick = () => { const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden"); };
+
+function doLogoff() {
+  const id = profile.guestId || guestCode;
+  profile = { loggedIn: false, guestId: id, nick: id, email: "", verified: false, bioEnabled: false };
+  saveProfile(); syncProfileUI(); toggleSidebar(false);
+  if (mode === "Competitivo") { mode = "Sala Aberta"; document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.toggle("active", b.dataset.mode === mode)); syncModeCondUI(); }
+  openInfoModal("Sessão Encerrada", `Você voltou ao modo convidado (<strong>${id}</strong>).`);
+}
+document.getElementById("quickLoginBtn").onclick = () => showScreen("cfg");
+document.getElementById("sidebarLoginOrLogoutBtn").onclick = () => { if (profile.loggedIn) doLogoff(); else { toggleSidebar(false); showScreen("cfg"); } };
 document.getElementById("toggleThemeBtn").onclick = () => {
   cfg.theme = cfg.theme === "dark" ? "light" : "dark";
   document.body.classList.toggle("light-theme", cfg.theme === "light");
   document.getElementById("toggleThemeBtn").textContent = `Tema: ${cfg.theme === "light" ? "Claro" : "Escuro"}`;
 };
-document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso (Beta 2027)", "Arena Draft está em fase beta gratuita. Respeite os demais jogadores no chat, evite abuso de bugs e lembre-se de que os dados desta versão ficam salvos localmente no seu navegador.");
-document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Enquanto o servidor oficial do Discord não estiver no ar, envie seus relatos e ideias pelo chat da área <strong>Comunidade</strong> ou salve o JSON em Rankings para compartilhar o log.");
-document.getElementById("logoffBtn").onclick = () => {
-  profile = { nick: "Convidado", email: "", verified: false, bioEnabled: false, lastCode: "" };
-  saveProfile(); syncProfileUI(); toggleSidebar(false);
-  openInfoModal("Logoff", "Sessão local encerrada. Você está agora como <strong>Convidado</strong>.");
-};
-
-document.getElementById("discordLinkBtn").onclick = () => openInfoModal("Discord Oficial", "Crie o servidor do Discord para a comunidade e substitua esta ação por <code>window.open('https://discord.gg/SEU_CONVITE', '_blank')</code>.");
-
-function getSpecById(id) { return ROSTER.find(x => x.id === id) || ROSTER[0]; }
-function formatDecimalAttrs(c) {
-  return { vel: Number((1.6 + (c.spdFree - 70) * 0.04).toFixed(1)), chute: Number((2.0 + (c.kick - 70) * 0.05).toFixed(1)), slideVel: Number((1.0 + c.slideSpdMult * 2.2).toFixed(1)), slideDist: Number(c.slideDistMult.toFixed(1)), delaySec: Number((0.12 * (c.slideDelayMult || 1.0)).toFixed(2)) };
-}
-function syncCharLabels() {
-  const sp = getSpecById(selectedChar);
-  document.getElementById("selectedCharBadge").textContent = `Atual: ${sp.name}`;
-  document.getElementById("compSelectedCharPill").textContent = `Personagem: ${sp.name}`;
-}
+document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Beta gratuito do Arena Draft. Contas Guest são temporárias e não participam de rankings nem do modo Competitivo.");
+document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Relate bugs pelo chat da Comunidade (contas logadas) ou exporte o JSON em Rankings.");
+document.getElementById("discordLinkBtn").onclick = () => openInfoModal("Discord Oficial", "Substitua este modal pelo convite do seu servidor oficial quando ele estiver criado.");
 
 function syncProfileUI() {
-  const nick = (profile.nick || "Você").trim() || "Você";
-  document.getElementById("profileSidebarBtn").textContent = `Jogador: ${nick}${profile.verified ? " ✓" : ""} ▾`;
-  document.getElementById("nickInput").value = profile.nick || "";
+  const label = profile.loggedIn ? profile.nick : profile.guestId;
+  document.getElementById("profileSidebarBtn").textContent = `Jogador: ${label} ▾`;
+  document.getElementById("sidebarHeaderToggle").textContent = `Jogador: ${label} ▴`;
+  document.getElementById("quickLoginBtn").classList.toggle("hidden", profile.loggedIn);
+  document.getElementById("sidebarLoginOrLogoutBtn").textContent = profile.loggedIn ? "Sair / Logoff" : "Fazer login";
+  document.getElementById("nickInput").value = profile.loggedIn ? profile.nick : "";
   document.getElementById("emailInput").value = profile.email || "";
-  const meRow = teamTable.find(t => t.me);
-  if (meRow) meRow.name = `Azul (${nick})`;
+  document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
+  document.getElementById("sendDmBtn").disabled = !profile.loggedIn;
+  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como "${profile.nick}".` : `Modo convidado (${profile.guestId}). Faça login para Competitivo, Ranking e Chat.`;
 }
 document.getElementById("saveProfileBtn").onclick = () => {
-  profile.nick = (document.getElementById("nickInput").value || "Você").trim().slice(0, 18);
-  profile.email = (document.getElementById("emailInput").value || "").trim();
+  const nick = (document.getElementById("nickInput").value || "").trim().slice(0, 18);
+  const email = (document.getElementById("emailInput").value || "").trim();
+  if (nick.length < 3) { document.getElementById("accountStatus").textContent = "Digite um nome com pelo menos 3 caracteres."; return; }
+  profile.loggedIn = true; profile.nick = nick; profile.email = email;
   saveProfile(); syncProfileUI(); renderStats();
-  document.getElementById("accountStatus").textContent = `Sessão salva para "${profile.nick}".`;
 };
 document.getElementById("sendCodeBtn").onclick = () => {
   const email = (document.getElementById("emailInput").value || "").trim();
   if (!email.includes("@")) { document.getElementById("accountStatus").textContent = "Informe um e-mail válido."; return; }
   const code = String(Math.floor(100000 + Math.random() * 900000));
-  profile.email = email; profile.lastCode = code; profile.verified = true; saveProfile(); syncProfileUI();
+  profile.email = email; profile.verified = true; saveProfile();
   document.getElementById("accountStatus").textContent = `Código ${code} gerado para ${email}.`;
 };
 document.getElementById("bioAuthBtn").onclick = () => {
   profile.bioEnabled = true; saveProfile();
-  document.getElementById("accountStatus").textContent = "Biometria local vinculada neste dispositivo.";
+  document.getElementById("accountStatus").textContent = "Biometria local vinculada.";
 };
 syncProfileUI();
+
+function formatCupHourLocal(utcHour) {
+  const localH = (utcHour + tzOffset + 24) % 24;
+  return `${String(localH).padStart(2, "0")}:00 (${tzLabel})`;
+}
+function syncTzTexts() {
+  const txt = `Servidor ${region} • Copa padrão: ${formatCupHourLocal(23)}`; // 20:00 BRT = 23:00 UTC
+  document.getElementById("tourneyInfo").textContent = txt;
+  document.getElementById("soloCupTitle").textContent = `Copa ${region} • ${formatCupHourLocal(23)}`;
+}
+document.getElementById("tzSelect").onchange = e => {
+  const [off, lbl] = e.target.value.split("|");
+  tzOffset = Number(off); tzLabel = lbl; syncTzTexts();
+};
+syncTzTexts();
+
+function getSpecById(id) { return ROSTER.find(x => x.id === id) || ROSTER[0]; }
+function formatDecimalAttrs(c) {
+  const delayMap = { kai: 0.2, bruno: 0.2, sol: 0.2, tadeu: 0.2, leo: 0.3 };
+  const spdMap = { kai: 2.5, bruno: 2.3, sol: 2.4, tadeu: 2.1, leo: 1.8 };
+  return { vel: Number((1.6 + (c.spdFree - 70) * 0.04).toFixed(1)), chute: Number((2.0 + (c.kick - 70) * 0.05).toFixed(1)), slideVel: spdMap[c.id] ?? 2.2, slideDist: Number(c.slideDistMult.toFixed(1)), delaySec: delayMap[c.id] ?? 0.2 };
+}
+function syncCharLabels() {
+  const sp = getSpecById(selectedChar);
+  document.getElementById("selectedCharBadge").textContent = sp.name;
+  document.getElementById("compSelectedCharPill").textContent = sp.name;
+}
 
 function playVignette(subtitle, ms, after, winnerTeam = null) {
   const el = document.getElementById("vignette"), titleEl = document.getElementById("vignetteTitle"), lineupEl = document.getElementById("winLineup");
@@ -713,30 +632,36 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
     titleEl.innerHTML = winnerTeam === "blue" ? `VITÓRIA DO <span>AZUL</span>` : `VITÓRIA DO <span style="color:#f87171">VERMELHO</span>`;
     const seen = new Set(), list = [];
     for (const p of players.filter(x => x.team === winnerTeam)) { if (!seen.has(p.label)) { seen.add(p.label); list.push({ label: p.label, spec: p.spec }); } }
-    const finalList = list.length ? list : [{ label: profile.nick || "Você", spec: ROSTER[0] }];
-    lineupEl.innerHTML = finalList.map(item => `<div class="win-unit"><div class="win-head"></div><div class="win-arms"><div class="win-arm"></div><div class="win-body" style="background:${winnerTeam==="blue"?item.spec.shirtBlue:item.spec.shirtRed}"></div><div class="win-arm" style="animation-delay:0.35s"></div></div><div class="win-name">${item.label}</div></div>`).join("");
+    lineupEl.innerHTML = list.map(item => `<div class="win-unit"><div class="win-head"></div><div class="win-arms"><div class="win-arm"></div><div class="win-body" style="background:${winnerTeam==="blue"?item.spec.shirtBlue:item.spec.shirtRed}"></div><div class="win-arm" style="animation-delay:0.35s"></div></div><div class="win-name">${item.label}</div></div>`).join("");
     lineupEl.classList.remove("hidden");
   } else { titleEl.innerHTML = `ARENA <span>DRAFT</span>`; lineupEl.classList.add("hidden"); }
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.2 BETA • 2.5D", 700));
+window.addEventListener("load", () => playVignette("V2.3 BETA • 2.5D", 650));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
   document.getElementById("openRooms").classList.toggle("hidden", !isOpen);
   document.getElementById("compAdvanceBtn").classList.toggle("hidden", !isComp);
   document.getElementById("readyActionGroup").classList.toggle("hidden", isComp);
-  document.getElementById("specWrap").classList.toggle("hidden", isOpen);
+  document.getElementById("specWrap").classList.toggle("hidden", isComp || isOpen);
   document.getElementById("trainBotsWrap").classList.toggle("hidden", !isTrain);
   document.getElementById("telemetryWrap").classList.toggle("hidden", !isTrain);
-  if (isOpen) { isSpectator = false; document.getElementById("specToggle").checked = false; }
+  if (isComp || isOpen) { isSpectator = false; document.getElementById("specToggle").checked = false; }
   syncCharLabels();
 }
 document.querySelectorAll("#modeGrid .mode-card").forEach(el => {
-  el.onclick = () => { document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.remove("active")); el.classList.add("active"); mode = el.dataset.mode; syncModeCondUI(); };
+  el.onclick = () => {
+    if (el.dataset.mode === "Competitivo" && !profile.loggedIn) {
+      openInfoModal("Login Obrigatório", "Contas convidadas (Guest) não acessam o <strong>Competitivo</strong>. Faça login em Configurações.");
+      return;
+    }
+    document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.remove("active"));
+    el.classList.add("active"); mode = el.dataset.mode; syncModeCondUI();
+  };
 });
-document.getElementById("specToggle").onchange = e => { isSpectator = e.target.checked; };
+document.getElementById("specToggle").onchange = e => { isSpectator = mode === "Competitivo" ? false : e.target.checked; };
 document.getElementById("trainBotsToggle").onchange = e => { trainWithBots = e.target.checked; };
 document.getElementById("telemetryToggle").onchange = e => { showTelemetry = e.target.checked; };
 document.querySelectorAll("#openRooms .room-pill").forEach(el => {
@@ -753,63 +678,59 @@ function setCompTab(which) {
   document.getElementById("compSoloCupPanel").classList.toggle("hidden", which !== "solo");
   document.getElementById("compTeamCupPanel").classList.toggle("hidden", which !== "team");
 }
-document.getElementById("compAdvanceBtn").onclick = () => showScreen("comp");
+document.getElementById("compAdvanceBtn").onclick = () => {
+  if (!profile.loggedIn) { openInfoModal("Login Obrigatório", "Faça login para acessar o Competitivo."); return; }
+  showScreen("comp");
+};
 document.getElementById("compSubRankedBtn").onclick = () => setCompTab("ranked");
 document.getElementById("compSubSoloCupBtn").onclick = () => setCompTab("solo");
 document.getElementById("compSubTeamCupBtn").onclick = () => { setCompTab("team"); renderTeamRoster(); };
 
 function renderQueueLobby() {
-  const nick = (profile.nick || "Você").trim() || "Você";
   const rows = [
-    { team: queueSearching ? `${nick} (Você)` : "Aguardando fila", elo: eloByRegion[region], st: queueSearching ? "Buscando..." : "Offline" },
-    { team: "Sul-Atlético", elo: 1245, st: "Em fila (SA)" },
-    { team: "Istambul SC", elo: 1190, st: "Em fila (SA)" }
+    { team: queueSearching ? `${profile.nick} (Você)` : "Aguardando fila", elo: eloByRegion[region], st: queueSearching ? "Buscando..." : "Offline" },
+    { team: "Sul-Atlético", elo: 1245, st: "Em fila" },
+    { team: "Istambul SC", elo: 1190, st: "Em fila" }
   ];
   document.getElementById("queueLobbyList").innerHTML = rows.map(r => `<div class="history-item"><strong>${r.team}</strong><span>Elo ${r.elo}</span><span style="color:var(--accent-2)">${r.st}</span></div>`).join("");
 }
 document.getElementById("toggleQueueBtn").onclick = () => {
   queueSearching = !queueSearching;
-  document.getElementById("queueStatusPill").textContent = queueSearching ? "Status: Buscando jogadores..." : "Status: Ocioso";
+  document.getElementById("queueStatusPill").textContent = queueSearching ? "Status: Buscando (humanos)..." : "Status: Ocioso";
   document.getElementById("toggleQueueBtn").textContent = queueSearching ? "Cancelar Busca" : "Buscar Partida Ranqueada";
   renderQueueLobby();
   if (queueTimer) clearTimeout(queueTimer);
-  if (queueSearching) queueTimer = setTimeout(() => { if (queueSearching) document.getElementById("queueStatusPill").textContent = "Status: Sem quórum humano (aguardando)"; }, 3500);
+  if (queueSearching) queueTimer = setTimeout(() => { if (queueSearching) document.getElementById("queueStatusPill").textContent = "Status: Aguardando quórum humano"; }, 3500);
 };
 document.getElementById("joinSoloCupBtn").onclick = () => {
-  chatMessages.push({ peer: "Copa 20h", author: "Sistema", text: `${profile.nick || "Você"} inscrito na Copa Brasília (20:00 BRT • SA).`, mine: false });
-  saveChat(); openInfoModal("Inscrição Confirmada", "Você foi inscrito na <strong>Copa Brasília (20:00 BRT • SA)</strong>.");
+  chatMessages.push({ peer: "Copa 20h", author: "Sistema", text: `${profile.nick} inscrito na Copa (${formatCupHourLocal(23)}).`, mine: false });
+  saveChat(); openInfoModal("Inscrição Confirmada", `Inscrito na Copa (${formatCupHourLocal(23)}).`);
 };
-document.getElementById("simSoloCupMatchBtn").onclick = () => { lockedFormat = "3v3"; mode = "Torneio"; enterGame(); };
 
 function renderTeamRoster() {
   const box = document.getElementById("teamRosterBox");
-  if (!teamRoster) { box.textContent = "Nenhuma equipe ativa ainda. Crie uma equipe (máx. 5 jogadores) para gerar o código."; return; }
+  if (!teamRoster) { box.textContent = "Nenhuma equipe ativa ainda. Crie uma equipe (máx. 5 jogadores)."; return; }
   document.getElementById("teamCodePill").textContent = `Código: ${teamRoster.code}`;
   const elapsedHrs = (Date.now() - (teamRoster.createdAt || Date.now())) / 36e5;
   const eligible = elapsedHrs >= 24;
-  const remainH = Math.max(0, 24 - elapsedHrs).toFixed(1);
-  box.innerHTML = `<strong>Capitão: ${teamRoster.captain}</strong> • <span>Elenco: ${teamRoster.members.length}/5</span> • <span>20:00 BRT (SA)</span><br>Jogadores: ${teamRoster.members.join(", ")}<br><strong style="color:${eligible?"var(--accent)":"var(--warn)"}">${eligible ? "✓ Elegível para Torneio por Equipes (24h+)" : `⏳ Aguardando elegibilidade: faltam ${remainH}h para completar 24h na equipe`}</strong>`;
+  box.innerHTML = `<strong>Capitão: ${teamRoster.captain}</strong> • <span>Elenco: ${teamRoster.members.length}/5</span><br>Jogadores: ${teamRoster.members.join(", ")}<br><strong style="color:${eligible?"var(--accent)":"var(--warn)"}">${eligible ? "✓ Elegível (24h+)" : `⏳ Restam ${Math.max(0,24-elapsedHrs).toFixed(1)}h para elegibilidade`}</strong>`;
 }
 document.getElementById("createTeamCodeBtn").onclick = () => {
-  const cap = (profile.nick || "Você").trim() || "Você";
   const code = "T" + Math.floor(10000 + Math.random() * 90000);
-  teamRoster = { code, captain: cap, members: [cap], createdAt: Date.now() };
+  teamRoster = { code, captain: profile.nick, members: [profile.nick], createdAt: Date.now() };
   saveTeamRoster(); renderTeamRoster();
 };
 document.getElementById("joinTeamCodeBtn").onclick = () => {
   const code = (document.getElementById("joinTeamCodeInput").value || "").trim().toUpperCase();
   if (!code) return;
-  const me = (profile.nick || "Você").trim() || "Você";
-  teamRoster = { code, captain: "Capitão", members: ["Capitão", me].slice(0, 5), createdAt: Date.now() };
+  teamRoster = { code, captain: "Capitão", members: ["Capitão", profile.nick].slice(0, 5), createdAt: Date.now() };
   saveTeamRoster(); renderTeamRoster();
 };
-document.getElementById("startTeamCupMatchBtn").onclick = () => { lockedFormat = "4v4"; mode = "Torneio"; enterGame(); };
 
 function renderNews() {
-  const items = [];
-  items.push({ title: "Copa Brasília • 20:00 BRT (SA)", meta: "Calendário Oficial", body: "Inscrições abertas até 2 min antes. Torneio por equipes exige máx. 5 jogadores e 24h na equipe." });
-  items.push({ title: `Elo Atual em ${region}: ${eloByRegion[region]}`, meta: "Resumo Automático", body: matchHistory.length ? `Último jogo: AZUL ${matchHistory[0].blue} x ${matchHistory[0].red} VERM (${matchHistory[0].mode}).` : "Ainda não há partidas concluídas; seus primeiros jogos aparecerão aqui como destaques." });
-  for (const h of matchHistory.slice(0, 4)) items.push({ title: `Destaque: AZUL ${h.blue} x ${h.red} VERM`, meta: `${h.mode} • ${h.date}`, body: `MVP da partida: ${h.mvp || "—"} • Formato ${h.fmt}.` });
+  const items = [{ title: `Copa ${region} • ${formatCupHourLocal(23)}`, meta: "Calendário", body: "Inscrições abertas até 2 min antes. Torneio por equipes exige máx. 5 jogadores e 24h." }];
+  if (profile.loggedIn) items.push({ title: `Elo em ${region}: ${eloByRegion[region]}`, meta: "Conta", body: matchHistory.length ? `Último jogo: AZUL ${matchHistory[0].blue} x ${matchHistory[0].red} VERM.` : "Nenhuma partida oficial registrada ainda." });
+  for (const h of matchHistory.slice(0, 4)) items.push({ title: `Resultado: AZUL ${h.blue} x ${h.red} VERM`, meta: `${h.mode} • ${h.date}`, body: `MVP: ${h.mvp || "—"} • ${h.fmt}.` });
   document.getElementById("newsList").innerHTML = items.map(n => `<div class="history-item"><div><strong>${n.title}</strong><br><small style="color:var(--muted)">${n.body}</small></div><span class="badge">${n.meta}</span></div>`).join("");
 }
 document.getElementById("refreshNewsBtn").onclick = renderNews;
@@ -817,54 +738,43 @@ document.getElementById("refreshNewsBtn").onclick = renderNews;
 function renderChat() {
   const peer = document.getElementById("dmPeerSelect").value;
   const list = chatMessages.filter(m => m.peer === peer);
-  document.getElementById("chatBox").innerHTML = list.length ? list.map(m => `<div class="chat-msg ${m.mine?"me":""}"><strong>${m.author}</strong>: ${m.text}</div>`).join("") : `<div class="chat-msg"><span style="color:var(--muted)">Sem mensagens neste canal ainda.</span></div>`;
+  document.getElementById("chatBox").innerHTML = list.length ? list.map(m => `<div class="chat-msg ${m.mine?"me":""}"><strong>${m.author}</strong>: ${m.text}</div>`).join("") : `<div class="chat-msg"><span style="color:var(--muted)">Sem mensagens neste canal.</span></div>`;
 }
 document.getElementById("dmPeerSelect").onchange = renderChat;
 document.getElementById("sendDmBtn").onclick = () => {
+  if (!profile.loggedIn) { openInfoModal("Login Obrigatório", "Faça login para enviar mensagens no chat."); return; }
   const input = document.getElementById("dmInput"), txt = input.value.trim();
   if (!txt) return;
-  const peer = document.getElementById("dmPeerSelect").value, nick = (profile.nick || "Você").trim() || "Você";
-  chatMessages.push({ peer, author: nick, text: txt, mine: true });
+  chatMessages.push({ peer: document.getElementById("dmPeerSelect").value, author: profile.nick, text: txt, mine: true });
   saveChat(); input.value = ""; renderChat();
-  if (cfg.notifDm && "Notification" in window && Notification.permission === "granted") {
-    try { new Notification("Arena Draft", { body: `Mensagem enviada em ${peer}` }); } catch {}
-  }
 };
 
 document.getElementById("rankTeamsTabBtn").onclick = () => {
-  rankScope = "teams";
-  document.getElementById("rankTeamsTabBtn").classList.add("active-tab");
-  document.getElementById("rankPlayersTabBtn").classList.remove("active-tab");
-  document.getElementById("teamsTableWrap").classList.remove("hidden");
-  document.getElementById("playersTableWrap").classList.add("hidden");
-  renderStats();
+  document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab");
+  document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats();
 };
 document.getElementById("rankPlayersTabBtn").onclick = () => {
-  rankScope = "players";
-  document.getElementById("rankPlayersTabBtn").classList.add("active-tab");
-  document.getElementById("rankTeamsTabBtn").classList.remove("active-tab");
-  document.getElementById("playersTableWrap").classList.remove("hidden");
-  document.getElementById("teamsTableWrap").classList.add("hidden");
-  renderStats();
+  document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab");
+  document.getElementById("playersTableWrap").classList.remove("hidden"); document.getElementById("teamsTableWrap").classList.add("hidden"); renderStats();
 };
 document.querySelectorAll("[data-stat]").forEach(btn => {
   btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); };
 });
 document.getElementById("exportStatsBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify({ region, elo: eloByRegion[region], profile, teamTable, matchHistory, chatMessages, teamRoster }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_2.json"; a.click();
+  const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_3.json"; a.click();
 };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
   const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts";
   const rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
-  document.getElementById("statsBody").innerHTML = rows.map((r, i) => `<tr style="${r.me?"background:rgba(34,197,94,0.14);font-weight:700;":""}"><td>${i+1}</td><td>${r.name} ${r.me?'<span class="badge">VOCÊ</span>':""}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp}</td><td>${r.gc}</td><td>${r.cs}</td><td>${r.pts}</td></tr>`).join("");
-  const nick = (profile.nick || "Você").trim() || "Você";
+  document.getElementById("statsBody").innerHTML = rows.map((r, i) => `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp}</td><td>${r.gc}</td><td>${r.cs}</td><td>${r.pts}</td></tr>`).join("");
   const pRows = [
-    { name: `${nick} (Você)`, elo: eloByRegion[region], g: matchHistory.reduce((a,h)=>a+h.blue,0), ast: 0, mvp: matchHistory.filter(h=>(h.mvp||"").includes(nick)).length, me: true },
     { name: "Capitão SA", elo: 1245, g: 14, ast: 9, mvp: 5 },
     { name: "LéoBR", elo: 1190, g: 11, ast: 7, mvp: 3 }
-  ].sort((a,b)=>b.elo-a.elo);
+  ];
+  if (profile.loggedIn) pRows.unshift({ name: `${profile.nick} (Você)`, elo: eloByRegion[region], g: matchHistory.reduce((a,h)=>a+h.blue,0), ast: 0, mvp: matchHistory.filter(h=>(h.mvp||"").includes(profile.nick)).length, me: true });
+  pRows.sort((a,b)=>b.elo-a.elo);
   document.getElementById("playersRankBody").innerHTML = pRows.map((p,i)=>`<tr style="${p.me?"background:rgba(34,197,94,0.14);font-weight:700;":""}"><td>${i+1}</td><td>${p.name}</td><td>${p.elo}</td><td>${p.g}</td><td>${p.ast}</td><td>${p.mvp}</td></tr>`).join("");
 }
 function renderHistory() {
@@ -892,18 +802,15 @@ function renderChars() {
 }
 renderChars(); updateEloPill(); syncModeCondUI();
 
-document.getElementById("regionSelect").onchange = e => { region = e.target.value; updateEloPill(); };
+document.getElementById("regionSelect").onchange = e => { region = e.target.value; updateEloPill(); syncTzTexts(); };
 document.getElementById("cfgCamMode").onchange = e => cfg.camMode = e.target.value;
 document.getElementById("cfgZoom").oninput = e => cfg.zoom = Number(e.target.value);
 document.getElementById("cfgVol").oninput = e => cfg.vol = Number(e.target.value);
 document.getElementById("cfgJoy").onchange = e => { cfg.joy = e.target.value; document.getElementById("joyZone").style.transform = cfg.joy === "compact" ? "scale(0.8)" : "scale(1)"; };
-document.getElementById("cfgNotifDm").onchange = e => {
-  cfg.notifDm = e.target.checked;
-  if (cfg.notifDm && "Notification" in window && Notification.permission === "default") Notification.requestPermission?.().catch(()=>{});
-};
+document.getElementById("cfgNotifDm").onchange = e => { cfg.notifDm = e.target.checked; if (cfg.notifDm && "Notification" in window && Notification.permission === "default") Notification.requestPermission?.().catch(()=>{}); };
 document.getElementById("fsBtn").onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.().catch(()=>{}); };
 
-/* Motor 2.5D intacto */
+/* Motor 2.5D */
 let actx = null;
 function sfx(kind) {
   if (cfg.vol <= 0.01) return;
@@ -966,7 +873,9 @@ function syncActionButtons() {
   const user = players.find(p => p.isUser), hasBall = Boolean(user && ball.owner === user);
   btnAction.textContent = hasBall ? (input.actionAim !== null ? "MIRAR" : "CHUTE") : "SLIDE";
   btnAction.classList.toggle("slide-mode", !hasBall);
-  document.getElementById("toggleSpecHudBtn").textContent = `Esp.: ${isSpectator ? "ON" : "OFF"}`;
+  const specBtn = document.getElementById("toggleSpecHudBtn");
+  specBtn.classList.toggle("hidden", mode === "Competitivo");
+  specBtn.textContent = `Esp.: ${isSpectator ? "ON" : "OFF"}`;
   const showDbg = showTelemetry && mode === "Treino";
   document.getElementById("telemetryHud").classList.toggle("hidden", !showDbg);
   if (showDbg) document.getElementById("telemetryHud").textContent = `v=${Math.hypot(ball.vx, ball.vy).toFixed(1)} • ${dbgInfo}`;
@@ -983,7 +892,7 @@ function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUs
 function spawnPositions(keepScore) {
   if (!keepScore) { score = { blue: 0, red: 0 }; matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 }; timeLeft = mode === "Treino" ? 0 : 180; overtime = false; matchEnded = false; goalPause = 0; slideLockCd = 0; postFlash = null; lastTouch = null; lastPasser = null; updateHud(); }
   const f = fieldRect(); ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 }, fromShot: false }; players = [];
-  let bBot = 0, rBot = 0; const userNick = (profile.nick || "Você").trim() || "Você";
+  let bBot = 0, rBot = 0; const userNick = profile.loggedIn ? profile.nick : profile.guestId;
   const soloEmptyTrain = mode === "Treino" && !trainWithBots, openRoomNoBots = mode === "Sala Aberta", includeBots = !openRoomNoBots && (mode !== "Treino" || trainWithBots);
   for (let i = 0; i < f.n; i++) {
     const xx = f.x + f.w * ((i + 1) / (f.n + 1)), bSpec = i === 0 ? getSpecById(selectedChar) : ROSTER[(i + 1) % ROSTER.length], by = f.y + f.h * (i === 0 ? 0.64 : 0.78);
@@ -993,8 +902,8 @@ function spawnPositions(keepScore) {
   cam.x = 0; cam.y = 145;
 }
 function toggleSpectatorInPlace() {
-  if (mode === "Sala Aberta") return;
-  const f = fieldRect(), prevUser = players.find(p => p.isUser), userNick = (profile.nick || "Você").trim() || "Você";
+  if (mode === "Competitivo" || mode === "Sala Aberta") return;
+  const f = fieldRect(), prevUser = players.find(p => p.isUser), userNick = profile.loggedIn ? profile.nick : profile.guestId;
   isSpectator = !isSpectator; document.getElementById("specToggle").checked = isSpectator;
   if (isSpectator && prevUser) { prevUser.isUser = false; prevUser.label = "Bot Sub"; players.push(makePlayer("red", false, "Bot Sub", ROSTER[3], f.n, f.x + f.w - 28, 0)); }
   else if (!isSpectator) { const subIdx = players.findIndex(p => p.label === "Bot Sub" && p.team === "red"); if (subIdx >= 0) players.splice(subIdx, 1); const blueCandidate = players.find(p => p.team === "blue") || makePlayer("blue", true, userNick, getSpecById(selectedChar), 0, f.x + 28, 0); if (!players.includes(blueCandidate)) players.push(blueCandidate); blueCandidate.isUser = true; blueCandidate.label = userNick; }
@@ -1007,7 +916,7 @@ function startCountdown(label, cb) {
   let n = 3; el.textContent = n; el.classList.remove("hidden"); sfx("whistle");
   countdownTimer = setInterval(() => { n--; if (n>0) el.textContent=n; else if (n===0) el.textContent="VALENDO!"; else { clearCountdown(); el.classList.add("hidden"); cb?.(); } }, 500);
 }
-function returnToMenuWithVignette(sub) { playVignette(sub, 850, () => showScreen("home")); }
+function returnToMenuWithVignette(sub) { playVignette(sub, 800, () => showScreen("home")); }
 function computeMVP() {
   if (!players.length) return { name: "—", grade: "—" };
   const winnerTeam = score.blue > score.red ? "blue" : score.red > score.blue ? "red" : null, pool = winnerTeam ? players.filter(p => p.team === winnerTeam) : players;
@@ -1019,10 +928,8 @@ function finishMatch(reason) {
   if (matchEnded) return; matchEnded = true; running = false; sfx("whistle");
   const win = score.blue > score.red, draw = score.blue === score.red, winnerTeam = win ? "blue" : score.red > score.blue ? "red" : null, mvp = computeMVP();
   pushHistory({ mode, fmt: lockedFormat, spec: isSpectator, blue: score.blue, red: score.red, mvp: mvp.name, date: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
-  if ((mode === "Competitivo" || mode === "Torneio") && !isSpectator) {
-    if (mode === "Competitivo") { eloByRegion[region] = Math.max(800, eloByRegion[region] + (win ? 18 : draw ? 3 : -14)); updateEloPill(); }
-    const me = teamTable.find(t => t.me);
-    if (me) { me.j += 1; if (win) { me.v += 1; me.pts += 3; } else if (draw) { me.e += 1; me.pts += 1; } else me.d += 1; me.gp += score.blue; me.gc += score.red; if (score.red === 0) me.cs += 1; saveTeamTable(); }
+  if (mode === "Competitivo" && profile.loggedIn && !isSpectator) {
+    eloByRegion[region] = Math.max(800, eloByRegion[region] + (win ? 18 : draw ? 3 : -14)); updateEloPill();
   }
   const posseBlue = matchStats.totalTicks ? Math.round((matchStats.blueTicks / matchStats.totalTicks) * 100) : 50;
   document.getElementById("summaryTitle").textContent = reason || (win ? "Vitória do Time Azul" : draw ? "Empate" : "Vitória do Time Vermelho");
@@ -1031,7 +938,7 @@ function finishMatch(reason) {
   document.getElementById("cmpList").innerHTML = `<div class="cmp-row"><span class="cmp-blue">${score.blue}</span><span class="cmp-label">Gols</span><span class="cmp-red">${score.red}</span></div><div class="cmp-row"><span class="cmp-blue">${posseBlue}%</span><span class="cmp-label">Posse de Bola</span><span class="cmp-red">${100 - posseBlue}%</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueSteals}</span><span class="cmp-label">Roubos de Bola</span><span class="cmp-red">${matchStats.redSteals}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueIntercepts}</span><span class="cmp-label">Interceptações</span><span class="cmp-red">${matchStats.redIntercepts}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueSaves}</span><span class="cmp-label">Defesas (Área)</span><span class="cmp-red">${matchStats.redSaves}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueAssists}</span><span class="cmp-label">Assistências</span><span class="cmp-red">${matchStats.redAssists}</span></div>`;
   pendingSummaryAction = () => returnToMenuWithVignette("VOLTANDO AO INÍCIO");
   const openSummary = () => { const ov = document.getElementById("summaryOverlay"); ov.classList.remove("hidden"); requestAnimationFrame(() => ov.classList.add("open")); };
-  if (winnerTeam) playVignette("ELENCO VENCEDOR", 4000, openSummary, winnerTeam); else openSummary();
+  if (winnerTeam) playVignette("ELENCO VENCEDOR", 3500, openSummary, winnerTeam); else openSummary();
 }
 document.getElementById("summaryContinueBtn").onclick = () => { const ov = document.getElementById("summaryOverlay"); ov.classList.remove("open"); ov.classList.add("hidden"); const fn = pendingSummaryAction; pendingSummaryAction = null; fn?.(); };
 function onGoalScored(team) {
@@ -1039,7 +946,11 @@ function onGoalScored(team) {
   if (lastTouch && lastTouch.team === team) { lastTouch.stats.goals++; if (lastPasser && lastPasser !== lastTouch && lastPasser.team === team) { lastPasser.stats.assists++; if (team === "blue") matchStats.blueAssists++; else matchStats.redAssists++; } }
   updateHud(); sfx("goal"); running = false; const el = document.getElementById("countdown"); el.textContent = team === "blue" ? "GOL AZUL!" : "GOL VERMELHO!"; el.classList.remove("hidden");
 }
-function triggerSlide(p) { if (ball.owner === p || p.postShotSlideCd > 0) return; p.slideDelay = Math.max(2, Math.round(Math.max(2, Math.round((4 - (p.spec.slideStart - 60) * 0.04) * 0.5)) * (p.spec.slideDelayMult || 1.0))); p.slideHitDone = false; }
+function triggerSlide(p) {
+  if (ball.owner === p || p.postShotSlideCd > 0) return;
+  const baseFrames = p.spec.id === "leo" ? 18 : 12; // 0.30s Leo, 0.20s demais
+  p.slideDelay = baseFrames; p.slideHitDone = false;
+}
 function releaseKick(p, forceLob, botTarget) {
   const isStanding = Math.hypot(p.vx, p.vy) < 0.35, isLob = Boolean(forceLob || (p.spec.canLobStanding && isStanding)), rating = isLob ? p.spec.lob : p.spec.kick;
   let ang = p.forcedShotAngle !== null ? p.forcedShotAngle : p.aimAngle; p.forcedShotAngle = null;
@@ -1050,9 +961,9 @@ function releaseKick(p, forceLob, botTarget) {
 }
 function step() {
   const f = fieldRect(); if (slideLockCd > 0) slideLockCd--; if (postFlash && --postFlash.life <= 0) postFlash = null;
-  if (goalPause > 0) { goalPause--; ball.x += ball.vx * 0.35; ball.y += ball.vy * 0.35; ball.vx *= 0.94; ball.vy *= 0.94; if (goalPause === 0) { document.getElementById("countdown").classList.add("hidden"); const capThree = mode === "Competitivo" || mode === "Torneio"; if (capThree && !isSpectator && (score.blue >= 3 || score.red >= 3 || overtime)) { finishMatch(score.blue > score.red ? "VITÓRIA (+3)" : "DERROTA (-3)"); return; } spawnPositions(true); startCountdown(null, () => running = true); } return; }
+  if (goalPause > 0) { goalPause--; ball.x += ball.vx * 0.35; ball.y += ball.vy * 0.35; ball.vx *= 0.94; ball.vy *= 0.94; if (goalPause === 0) { document.getElementById("countdown").classList.add("hidden"); if (mode === "Competitivo" && !isSpectator && (score.blue >= 3 || score.red >= 3 || overtime)) { finishMatch(score.blue > score.red ? "VITÓRIA (+3)" : "DERROTA (-3)"); return; } spawnPositions(true); startCountdown(null, () => running = true); } return; }
   if (!running) return;
-  if (mode !== "Treino") { timeLeft = Math.max(0, timeLeft - 1/60); if (timeLeft === 0) { if (mode === "Sala Aberta") { score = { blue: 0, red: 0 }; timeLeft = 180; updateHud(); startCountdown("CICLO 3 MIN ZERADO", () => running = true); return; } const allowOt = mode === "Competitivo" || mode === "Torneio"; if (allowOt && !overtime && score.blue === score.red) { overtime = true; timeLeft = 30; running = false; startCountdown("PRORROGAÇÃO 0:30", ()=>running=true); return; } finishMatch(); return; } }
+  if (mode !== "Treino") { timeLeft = Math.max(0, timeLeft - 1/60); if (timeLeft === 0) { if (mode === "Sala Aberta") { score = { blue: 0, red: 0 }; timeLeft = 180; updateHud(); startCountdown("CICLO 3 MIN ZERADO", () => running = true); return; } if (mode === "Competitivo" && !overtime && score.blue === score.red) { overtime = true; timeLeft = 30; running = false; startCountdown("PRORROGAÇÃO 0:30", ()=>running=true); return; } finishMatch(); return; } }
   if (input.slideBuf>0) input.slideBuf--; if (input.kickBuf>0) input.kickBuf--;
   if (ball.owner) { matchStats.totalTicks++; if (ball.owner.team === "blue") matchStats.blueTicks++; ball.owner.stats.ticks++; }
   const rolesByTeam = { blue: new Map(), red: new Map() };
@@ -1172,9 +1083,9 @@ function draw() {
   } catch (err) { ctx.fillStyle="#08121e"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#f87171"; ctx.font="16px monospace"; ctx.fillText("Erro: "+err.message,24,40); }
 }
 function enterGame() {
-  isSpectator = mode === "Sala Aberta" ? false : document.getElementById("specToggle").checked;
+  isSpectator = mode === "Competitivo" || mode === "Sala Aberta" ? false : document.getElementById("specToggle").checked;
   trainWithBots = document.getElementById("trainBotsToggle").checked; showTelemetry = document.getElementById("telemetryToggle").checked;
-  playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 700, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
+  playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 650, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
 }
 document.getElementById("readyStartBtn").onclick = enterGame;
 document.getElementById("toggleSpecHudBtn").onclick = toggleSpectatorInPlace;
