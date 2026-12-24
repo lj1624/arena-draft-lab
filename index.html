@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.5 (2.5D)</title>
+  <title>Arena Draft • V2.6 (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -19,6 +19,12 @@
     button:disabled { cursor: not-allowed; opacity: 0.55; }
     .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
     .hidden { display: none !important; }
+
+    @keyframes screenEnter {
+      from { opacity: 0; transform: translateY(8px) scale(0.992); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .screen-enter { animation: screenEnter 0.25s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
     .vignette {
       position: fixed; inset: 0; z-index: 80; background: #050c14;
@@ -77,15 +83,22 @@
     .pill { background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; color: var(--accent-2); font-weight: 800; }
     button.pill-btn { background: var(--panel); color: var(--text); border: 1.5px solid var(--accent-2); padding: 6px 14px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; }
 
-    .home-shell { position: relative; display: flex; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
+    .home-shell { position: relative; display: flex; gap: 0; flex: 1; min-height: 0; overflow: hidden; }
     .player-sidebar {
       position: relative; z-index: 35;
-      width: 264px; flex-shrink: 0; height: 100%;
+      width: 264px; max-width: 264px; flex-shrink: 0; height: 100%;
       background: var(--panel); border: 2px solid var(--accent-2); border-radius: 18px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+      padding: 12px; margin-right: 12px;
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+      opacity: 1; transform: translateX(0);
+      transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-width 0.45s ease;
     }
-    .sidebar-top { display: flex; flex-direction: column; gap: 8px; }
-    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .player-sidebar.collapsed {
+      max-width: 0; padding: 0; margin-right: 0; border-width: 0;
+      opacity: 0; transform: translateX(-28px); pointer-events: none;
+    }
+    .sidebar-top { display: flex; flex-direction: column; gap: 8px; min-width: 236px; }
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); min-width: 236px; }
     .sidebar-toggle-head {
       width: 100%; text-align: left; padding: 10px 12px; font-size: 0.84rem;
       background: var(--panel-2); border: 1.5px solid var(--accent-2); color: var(--accent-2);
@@ -97,7 +110,7 @@
       background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 9px 12px; font-size: 0.82rem; cursor: pointer;
     }
-    .home-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; z-index: 10; }
+    .home-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; z-index: 10; transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .hub-grid {
       display: grid;
@@ -135,7 +148,9 @@
     @media (max-width: 740px) {
       .modes { grid-template-columns: 1fr; }
       .home-shell { flex-direction: column; }
-      .player-sidebar { width: 100%; height: auto; max-height: 44vh; }
+      .player-sidebar { width: 100%; max-width: 100%; height: auto; max-height: 44vh; margin-right: 0; margin-bottom: 10px; }
+      .player-sidebar.collapsed { max-height: 0; margin-bottom: 0; }
+      .sidebar-top, .sidebar-footer { min-width: 0; }
     }
     .mode-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); }
     .mode-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -197,7 +212,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.5 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">V2.6 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -218,10 +233,10 @@
     </div>
   </div>
 
-  <!-- HOME V2.5 -->
+  <!-- HOME V2.6 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.5</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.6</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -229,7 +244,7 @@
     </div>
 
     <div class="home-shell" id="homeShell">
-      <aside class="player-sidebar hidden" id="playerSidebar">
+      <aside class="player-sidebar collapsed" id="playerSidebar">
         <div class="sidebar-top">
           <button class="sidebar-toggle-head" id="sidebarHeaderToggle">Jogador: Guest-00000 ▴</button>
           <button class="item-btn primary" id="sidebarLoginBtn">Fazer login</button>
@@ -257,7 +272,7 @@
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.5 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.6 BETA</div>
   </div>
 
   <!-- MODAL INFORMATIVO -->
@@ -511,15 +526,15 @@
 <script>
 const PACE = 0.70 * 0.85, SHOT_MAX = 40, SLIDE_KICK_MAX = 48, SHOT_BOOST = 1.10;
 const ROSTER = [
-  { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.46, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0 },
-  { id: "sol", name: "Sol", hairStyle: "punk", hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, slideSpdMult: 0.50, slideDistMult: 2.20, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 1 },
-  { id: "tadeu", name: "Tadeu", hairStyle: "stache", hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, slideSpdMult: 0.42, slideDistMult: 2.90, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0 },
-  { id: "leo", name: "Leo", hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.36, slideDistMult: 2.15, slideDelayMult: 1.5, canLobStanding: false, slideLob: true, curveDir: 0 }
+  { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0, leftFooted: false },
+  { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.46, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0, leftFooted: false },
+  { id: "sol", name: "Sol", hairStyle: "punk", hair: "#ec4899", shirtBlue: "#6366f1", shirtRed: "#f43f5e", size: 94, spdFree: 88, spdBall: 85, rot: 92, kick: 94, lob: 80, slideDist: 78, slideStart: 86, getUpSec: 0.37, slideDmg: 72, resist: 82, slideKick: 79, slidePowerMult: 1.20, slideSpdMult: 0.50, slideDistMult: 2.20, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 1, leftFooted: true },
+  { id: "tadeu", name: "Tadeu", hairStyle: "stache", hair: "#92400e", shirtBlue: "#0d9488", shirtRed: "#ea580c", size: 98, spdFree: 82, spdBall: 74, rot: 78, kick: 95, lob: 86, slideDist: 85, slideStart: 78, getUpSec: 0.53, slideDmg: 88, resist: 86, slideKick: 89, slidePowerMult: 1.50, slideSpdMult: 0.42, slideDistMult: 2.90, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0, leftFooted: false },
+  { id: "leo", name: "Leo", hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.36, slideDistMult: 2.15, slideDelayMult: 1.5, canLobStanding: false, slideLob: true, curveDir: 0, leftFooted: false }
 ];
 const FORMATS = { "3v3": { n: 3, w: 620, h: 740, goal: 146, goalDepth: 46 }, "4v4": { n: 4, w: 680, h: 820, goal: 171, goalDepth: 54 }, "5v5": { n: 5, w: 740, h: 900, goal: 198, goalDepth: 62 } };
 
-let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Sala Aberta", region = "SA", tzOffset = -3, tzLabel = "São Paulo (BRT)", statTab = "pts";
+let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", region = "SA", tzOffset = -3, tzLabel = "São Paulo (BRT)", statTab = "pts";
 let charReturnScreen = "play", isSpectator = false, trainWithBots = false, showTelemetry = false;
 let eloByRegion = { SA: 1200, EU: 1200, NA: 1200 };
 let cfg = { camMode: "ball", zoom: 1.25, vol: 0.7, joy: "normal", notifDm: true, theme: "dark" };
@@ -566,17 +581,25 @@ function sfx(kind) {
 document.addEventListener("pointerdown", e => {
   const target = e.target.closest("button, .hub-tile, .mode-card, .room-pill, .char-card");
   if (!target || target.disabled) return;
-  if (target.closest("#playerSidebar")) return; // sem clique dentro da sidebar
-  if (target.id === "readyStartBtn") return; // tem som próprio de início
-  if (target.closest(".touch-ui")) return; // sem clique nos controles de jogo
+  if (target.closest("#playerSidebar")) return;
+  if (target.id === "readyStartBtn") return;
+  if (target.closest(".touch-ui")) return;
   sfx("click");
 }, true);
 
+function animateScreen(el) {
+  el.classList.remove("screen-enter");
+  void el.offsetWidth;
+  el.classList.add("screen-enter");
+}
 const ALL_SUBS = ["screen-play", "screen-comp", "screen-char", "screen-stats", "screen-history", "screen-news", "screen-community", "screen-cfg"];
 function showScreen(name) {
-  document.getElementById("homeScreen").classList.toggle("hidden", name !== "home");
-  document.getElementById("gameScreen").classList.toggle("hidden", name !== "game");
+  const home = document.getElementById("homeScreen"), game = document.getElementById("gameScreen");
+  home.classList.toggle("hidden", name !== "home");
+  game.classList.toggle("hidden", name !== "game");
   for (const id of ALL_SUBS) document.getElementById(id).classList.toggle("hidden", id !== "screen-" + name);
+  const activeEl = name === "home" ? home : name === "game" ? game : document.getElementById("screen-" + name);
+  if (activeEl) animateScreen(activeEl);
   if (name === "stats") renderStats();
   if (name === "history") renderHistory();
   if (name === "news") renderNews();
@@ -585,20 +608,20 @@ function showScreen(name) {
   if (name === "comp") { syncCharLabels(); renderQueueLobby(); renderTeamRoster(); }
 }
 
-document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => { toggleSidebar(false); showScreen(btn.dataset.open); }));
+document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => { toggleSidebar(false, true); showScreen(btn.dataset.open); }));
 document.querySelectorAll("[data-back]").forEach(btn => btn.addEventListener("click", () => showScreen(btn.dataset.back)));
 
-function toggleSidebar(force) {
+function toggleSidebar(force, silent = false) {
   const sb = document.getElementById("playerSidebar");
-  const open = typeof force === "boolean" ? force : sb.classList.contains("hidden");
-  sb.classList.toggle("hidden", !open);
-  sfx("click");
+  const open = typeof force === "boolean" ? force : sb.classList.contains("collapsed");
+  sb.classList.toggle("collapsed", !open);
+  if (!silent) sfx("click");
 }
 document.getElementById("profileSidebarBtn").onclick = () => toggleSidebar();
 document.getElementById("sidebarHeaderToggle").onclick = () => toggleSidebar(false);
 document.getElementById("homeScreen").addEventListener("click", e => {
   const sb = document.getElementById("playerSidebar");
-  if (sb.classList.contains("hidden")) return;
+  if (sb.classList.contains("collapsed")) return;
   if (!sb.contains(e.target) && !e.target.closest("#profileSidebarBtn")) toggleSidebar(false);
 });
 
@@ -610,7 +633,7 @@ function openInfoModal(title, bodyHtml) {
 document.getElementById("closeInfoModalBtn").onclick = () => { const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden"); };
 
 function openLoginModal() {
-  toggleSidebar(false);
+  toggleSidebar(false, true);
   document.getElementById("loginStepAccount").classList.remove("hidden");
   document.getElementById("loginStepVerify").classList.add("hidden");
   document.getElementById("loginNickInput").value = profile.loggedIn ? profile.nick : "";
@@ -625,7 +648,7 @@ document.getElementById("sidebarLoginBtn").onclick = () => {
   if (profile.loggedIn) {
     const id = profile.guestId || guestCode;
     profile = { loggedIn: false, guestId: id, nick: id, email: "", verified: false, bioEnabled: false };
-    saveProfile(); syncProfileUI(); toggleSidebar(false);
+    saveProfile(); syncProfileUI(); toggleSidebar(false, true);
     if (mode === "Competitivo") { mode = "Sala Aberta"; document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.toggle("active", b.dataset.mode === mode)); syncModeCondUI(); }
     return;
   }
@@ -708,7 +731,7 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.5 BETA • 2.5D", 500));
+window.addEventListener("load", () => playVignette("V2.6 BETA • 2.5D", 1000));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
@@ -743,7 +766,10 @@ function setCompTab(which) {
   document.getElementById("compSoloCupPanel").classList.toggle("hidden", which !== "solo");
   document.getElementById("compTeamCupPanel").classList.toggle("hidden", which !== "team");
 }
-document.getElementById("compAdvanceBtn").onclick = () => { if (!profile.loggedIn) { openLoginModal(); return; } showScreen("comp"); };
+document.getElementById("compAdvanceBtn").onclick = () => {
+  if (mode === "Competitivo" && !profile.loggedIn) { openLoginModal(); return; }
+  showScreen("comp");
+};
 document.getElementById("compSubRankedBtn").onclick = () => setCompTab("ranked");
 document.getElementById("compSubSoloCupBtn").onclick = () => setCompTab("solo");
 document.getElementById("compSubTeamCupBtn").onclick = () => { setCompTab("team"); renderTeamRoster(); };
@@ -802,7 +828,7 @@ document.getElementById("sendDmBtn").onclick = () => {
 document.getElementById("rankTeamsTabBtn").onclick = () => { document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats(); };
 document.getElementById("rankPlayersTabBtn").onclick = () => { document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab"); document.getElementById("playersTableWrap").classList.remove("hidden"); document.getElementById("teamsTableWrap").classList.add("hidden"); renderStats(); };
 document.querySelectorAll("[data-stat]").forEach(btn => { btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); }; });
-document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_5.json"; a.click(); };
+document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_6.json"; a.click(); };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
   const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts", rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
@@ -831,7 +857,7 @@ function renderChars() {
   const el = document.getElementById("charGrid");
   el.innerHTML = ROSTER.map(c => {
     const d = formatDecimalAttrs(c);
-    return `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-head">${portraitSvg(c)}<div><div class="char-name">${c.name}</div><small style="color:var(--accent-2)">${c.canLobStanding?"Cavada Parado":c.slideLob?"Slide Lob":c.curveDir?"Curva":"Padrão"}</small></div></div><div class="stat-line"><span>Velocidade</span><strong>${d.vel}</strong></div><div class="stat-line"><span>Chute</span><strong>${d.chute}</strong></div><div class="stat-line"><span>Slide Vel / Alcance</span><strong>${d.slideVel} / ${d.slideDist}x</strong></div><div class="stat-line"><span>Delay Slide</span><strong>${d.delaySec}s</strong></div></button>`;
+    return `<button class="char-card ${c.id===selectedChar?"active":""}" data-id="${c.id}"><div class="char-head">${portraitSvg(c)}<div><div class="char-name">${c.name}</div><small style="color:var(--accent-2)">${c.canLobStanding?"Cavada Parado":c.slideLob?"Slide Lob":c.leftFooted?"Canhoto (Sol)":"Destro"}</small></div></div><div class="stat-line"><span>Velocidade</span><strong>${d.vel}</strong></div><div class="stat-line"><span>Chute</span><strong>${d.chute}</strong></div><div class="stat-line"><span>Slide Vel / Alcance</span><strong>${d.slideVel} / ${d.slideDist}x</strong></div><div class="stat-line"><span>Delay Slide</span><strong>${d.delaySec}s</strong></div></button>`;
   }).join("");
   el.querySelectorAll(".char-card").forEach(btn => { btn.onclick = () => { selectedChar = btn.dataset.id; syncCharLabels(); renderChars(); }; });
 }
@@ -896,7 +922,7 @@ function updateHud() {
   const showDbg = showTelemetry && mode === "Treino"; document.getElementById("telemetryHud").classList.toggle("hidden", !showDbg);
   if (showDbg) document.getElementById("telemetryHud").textContent = `v=${Math.hypot(ball.vx, ball.vy).toFixed(1)} • ${dbgInfo}`;
 }
-function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUser, label, spec, slot, laneX: x, x, y, vx: 0, vy: 0, dirX: 0, dirY: team === "blue" ? -1 : 1, aimAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, forcedShotAngle: null, overrideSlideDir: false, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1, slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0, stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 } }; }
+function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUser, label, spec, slot, laneX: x, x, y, vx: 0, vy: 0, dirX: 0, dirY: team === "blue" ? -1 : 1, aimAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, forcedShotAngle: null, overrideSlideDir: false, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1, slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupMax: 1, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0, stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 } }; }
 function spawnPositions(keepScore) {
   if (!keepScore) { score = { blue: 0, red: 0 }; matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 }; timeLeft = mode === "Treino" ? 0 : 180; overtime = false; matchEnded = false; goalPause = 0; slideLockCd = 0; postFlash = null; lastTouch = null; lastPasser = null; lastHudKey = ""; updateHud(); }
   const f = fieldRect(); ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 }, fromShot: false }; players = [];
@@ -924,7 +950,7 @@ function startCountdown(label, cb) {
   let n = 3; el.textContent = n; el.classList.remove("hidden"); sfx("whistle");
   countdownTimer = setInterval(() => { n--; if (n>0) el.textContent=n; else if (n===0) el.textContent="VALENDO!"; else { clearCountdown(); el.classList.add("hidden"); cb?.(); } }, 500);
 }
-function returnToMenuWithVignette(sub) { playVignette(sub, 700, () => showScreen("home")); }
+function returnToMenuWithVignette(sub) { playVignette(sub, 1000, () => showScreen("home")); }
 function computeMVP() {
   if (!players.length) return { name: "—", grade: "—" };
   const winnerTeam = score.blue > score.red ? "blue" : score.red > score.blue ? "red" : null, pool = winnerTeam ? players.filter(p => p.team === winnerTeam) : players;
@@ -944,7 +970,7 @@ function finishMatch(reason) {
   document.getElementById("cmpList").innerHTML = `<div class="cmp-row"><span class="cmp-blue">${score.blue}</span><span class="cmp-label">Gols</span><span class="cmp-red">${score.red}</span></div><div class="cmp-row"><span class="cmp-blue">${posseBlue}%</span><span class="cmp-label">Posse de Bola</span><span class="cmp-red">${100 - posseBlue}%</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueSteals}</span><span class="cmp-label">Roubos de Bola</span><span class="cmp-red">${matchStats.redSteals}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueIntercepts}</span><span class="cmp-label">Interceptações</span><span class="cmp-red">${matchStats.redIntercepts}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueSaves}</span><span class="cmp-label">Defesas (Área)</span><span class="cmp-red">${matchStats.redSaves}</span></div><div class="cmp-row"><span class="cmp-blue">${matchStats.blueAssists}</span><span class="cmp-label">Assistências</span><span class="cmp-red">${matchStats.redAssists}</span></div>`;
   pendingSummaryAction = () => returnToMenuWithVignette("VOLTANDO AO INÍCIO");
   const openSummary = () => { const ov = document.getElementById("summaryOverlay"); ov.classList.remove("hidden"); ov.classList.add("open"); };
-  if (winnerTeam) playVignette("ELENCO VENCEDOR", 3200, openSummary, winnerTeam); else openSummary();
+  if (winnerTeam) playVignette("ELENCO VENCEDOR", 3700, openSummary, winnerTeam); else openSummary();
 }
 document.getElementById("summaryContinueBtn").onclick = () => { const ov = document.getElementById("summaryOverlay"); ov.classList.remove("open"); ov.classList.add("hidden"); const fn = pendingSummaryAction; pendingSummaryAction = null; fn?.(); };
 function onGoalScored(team) {
@@ -983,7 +1009,7 @@ function step() {
         else if (mag > 0.05) { const targetAng = Math.atan2(vyIn, vxIn), turnRate = (0.12 + (p.spec.rot - 60) * 0.0065) * (ball.owner === p ? 0.72 : 1.0); let diff = targetAng - p.aimAngle; while (diff > Math.PI) diff -= Math.PI*2; while (diff < -Math.PI) diff += Math.PI*2; p.aimAngle += diff * Math.min(1, turnRate); p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle); }
       }
       if (ball.owner !== p && input.slideBuf>0 && p.slideCd===0 && p.postShotSlideCd===0 && p.slideDelay===0 && p.slideTimer===0 && p.recoverTimer===0 && p.downedTimer===0) { if (p.overrideSlideDir) { const angToBall = Math.atan2(ball.y - p.y, ball.x - p.x); p.aimAngle = angToBall; p.dirX = Math.cos(angToBall); p.dirY = Math.sin(angToBall); p.overrideSlideDir = false; } triggerSlide(p); input.slideBuf = 0; }
-      if (ball.owner === p && p.windupTimer === 0 && (keys["Space"]||input.kickBuf>0)) { const isStanding = Math.hypot(p.vx, p.vy) < 0.35, wantLob = Boolean(p.spec.canLobStanding && isStanding); p.windupLob = wantLob; p.windupTimer = Math.max(4, (wantLob ? Math.round(18 * 2.4) : Math.round(18 * 1.2)) - 6); input.kickBuf = 0; }
+      if (ball.owner === p && p.windupTimer === 0 && (keys["Space"]||input.kickBuf>0)) { const isStanding = Math.hypot(p.vx, p.vy) < 0.35, wantLob = Boolean(p.spec.canLobStanding && isStanding); p.windupLob = wantLob; const dur = Math.max(6, (wantLob ? Math.round(18 * 2.4) : Math.round(18 * 1.2)) - 4); p.windupMax = dur; p.windupTimer = dur; input.kickBuf = 0; }
       if (p.windupTimer > 0) { p.windupTimer--; if (p.windupTimer === 0 && ball.owner === p) releaseKick(p, p.windupLob, null); }
     } else {
       const atkGoalY = p.team==="blue" ? f.y : f.y+f.h, distGoal = Math.hypot(-p.x, atkGoalY - p.y), distBall = Math.hypot(ball.x - p.x, ball.y - p.y), role = rolesByTeam[p.team].get(p) || "zone";
@@ -1056,6 +1082,28 @@ function drawHair8(ctx, spec, x, y, s, oct, isSlide) {
   else if (spec.hairStyle === "stache") { ctx.beginPath(); ctx.arc(x+xShift*0.5, y-2.5*s, 7.6*s, Math.PI, 0); ctx.fill(); if (!isSlide && (oct === 1 || oct === 2 || oct === 3)) ctx.fillRect(x-5*s+xShift, y+2.2*s, 10*s, 2.8*s); }
   else if (spec.hairStyle === "ninja") { ctx.beginPath(); ctx.arc(x+xShift*0.5, y-2*s, 7.5*s, Math.PI, 0); ctx.fill(); ctx.fillStyle = "#0f172a"; ctx.fillRect(x-8.5*s+xShift*0.4, y-4.5*s, 17*s, 3.2*s); }
 }
+function drawLegsWithKick(ctx, p, pt, s, swing) {
+  ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5.5*s; ctx.lineCap = "round";
+  if (p.windupTimer > 0) {
+    const t = 1 - (p.windupTimer / Math.max(1, p.windupMax));
+    const leftFooted = Boolean(p.spec.leftFooted);
+    const kickSide = leftFooted ? -1 : 1;
+    const supportX = pt.x - kickSide * 5.2 * s;
+    const kickSwing = (t * 2 - 1) * 10.5 * s;
+    const kickForward = Math.sin(t * Math.PI) * 6.5 * s;
+    const kickX = pt.x + kickSide * 5.2 * s + p.dirX * kickSwing;
+    const kickY = pt.y + 1.5 * s + p.dirY * kickForward;
+    ctx.beginPath();
+    ctx.moveTo(supportX, pt.y - 9.5*s); ctx.lineTo(supportX, pt.y + 1.8*s);
+    ctx.moveTo(pt.x + kickSide * 5.2 * s, pt.y - 9.5*s); ctx.lineTo(kickX, kickY);
+    ctx.stroke();
+    return;
+  }
+  ctx.beginPath();
+  ctx.moveTo(pt.x-5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x-5.5*s+p.dirX*swing,pt.y+1.5*s);
+  ctx.moveTo(pt.x+5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x+5.5*s-p.dirX*swing,pt.y+1.5*s);
+  ctx.stroke();
+}
 function draw() {
   try {
     const f = fieldRect(); ctx.clearRect(0, 0, canvas.width, canvas.height); const stripes = 12;
@@ -1077,7 +1125,7 @@ function draw() {
         if (p.downedTimer > 0) { const secLeft = Math.max(1, Math.ceil(p.downedTimer / 60)), lift = (p.downedTimer <= 60 ? 1 - (p.downedTimer / 60) : 0) * 9 * s; ctx.fillStyle=shirt; ctx.fillRect(pt.x-13.5*s,pt.y-(8+lift)*s,27*s,11*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-17*s,pt.y-(3+lift)*s,6.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x-17*s, pt.y-(3+lift)*s, s, oct, true); ctx.font=`900 ${Math.max(11,13*s)}px system-ui`; ctx.textAlign="center"; ctx.lineWidth=3.2; ctx.strokeStyle="rgba(5,10,18,0.95)"; ctx.strokeText(String(secLeft), pt.x, pt.y-24*s); ctx.fillStyle="#facc15"; ctx.fillText(String(secLeft), pt.x, pt.y-24*s); }
         else if (p.slideTimer > 0) { ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.aimAngle); ctx.fillStyle="#0f172a"; ctx.fillRect(-13*s,-8.5*s,24*s,5.5*s); ctx.fillRect(-13*s,3*s,24*s,5.5*s); ctx.fillStyle=shirt; ctx.fillRect(-15*s,-6*s,14*s,12*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-20*s,0,7*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, -20*s, 0, s, oct, true); ctx.restore(); }
         else if (p.recoverTimer > 0) { const t = 1 - (p.recoverTimer / Math.max(1, p.recoverMax)), legLen = (8 + t * 2) * s, lift = t * 10 * s; ctx.strokeStyle="#0f172a"; ctx.lineWidth=5.5*s; ctx.beginPath(); ctx.moveTo(pt.x-4.5*s, pt.y-legLen-lift*0.4); ctx.lineTo(pt.x-9*s, pt.y+1.5*s); ctx.moveTo(pt.x+4.5*s, pt.y-legLen-lift*0.5); ctx.lineTo(pt.x+4.5*s, pt.y+1.5*s); ctx.stroke(); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s, pt.y-(16+lift)*s, 18.4*s, 14*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x, pt.y-(23+lift)*s, 7.6*s, 0, Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-(23+lift)*s, s, oct, false); }
-        else { const crouch = p.slideDelay > 0 ? 5*s : 0, swing=Math.sin(p.stride)*5.2*s; ctx.strokeStyle="#0f172a"; ctx.lineWidth=5.5*s; ctx.beginPath(); ctx.moveTo(pt.x-5.5*s,pt.y-9.5*s+crouch); ctx.lineTo(pt.x-5.5*s+p.dirX*swing,pt.y+1.5*s); ctx.moveTo(pt.x+5.5*s,pt.y-9.5*s+crouch); ctx.lineTo(pt.x+5.5*s-p.dirX*swing,pt.y+1.5*s); ctx.stroke(); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s,pt.y-25*s+crouch,18.4*s,15.5*s); ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.5*s; ctx.beginPath(); ctx.moveTo(pt.x-9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x-14*s,pt.y-13.5*s-swing*0.25); ctx.moveTo(pt.x+9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x+14*s,pt.y-13.5*s+swing*0.25); ctx.stroke(); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-32*s+crouch,7.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-32*s+crouch, s, oct, false); }
+        else { const crouch = p.slideDelay > 0 ? 5*s : 0, swing=Math.sin(p.stride)*5.2*s; drawLegsWithKick(ctx, p, pt, s, swing); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s,pt.y-25*s+crouch,18.4*s,15.5*s); ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.5*s; ctx.beginPath(); ctx.moveTo(pt.x-9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x-14*s,pt.y-13.5*s-swing*0.25); ctx.moveTo(pt.x+9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x+14*s,pt.y-13.5*s+swing*0.25); ctx.stroke(); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-32*s+crouch,7.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-32*s+crouch, s, oct, false); }
         ctx.font = `800 ${Math.max(10, 11*pt.scale)}px system-ui`; ctx.textAlign = "center"; ctx.lineWidth = 3.2; ctx.strokeStyle = "rgba(5, 10, 18, 0.95)"; ctx.strokeText(p.label, pt.x, pt.y - 49*pt.scale); ctx.fillStyle = tagColor; ctx.fillText(p.label, pt.x, pt.y - 49*pt.scale);
       } else drawClassicBall(it.o);
     }
@@ -1089,7 +1137,7 @@ function enterGame() {
   sfx("start");
   isSpectator = mode === "Competitivo" || mode === "Sala Aberta" ? false : document.getElementById("specToggle").checked;
   trainWithBots = document.getElementById("trainBotsToggle").checked; showTelemetry = document.getElementById("telemetryToggle").checked;
-  playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 550, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
+  playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 1000, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
 }
 document.getElementById("readyStartBtn").onclick = enterGame;
 document.getElementById("toggleSpecHudBtn").onclick = () => { sfx("click"); toggleSpectatorInPlace(); };
