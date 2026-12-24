@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.4 (2.5D)</title>
+  <title>Arena Draft • V2.5 (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -31,6 +31,8 @@
     .vignette .sub { font-size: 0.9rem; color: #38bdf8; letter-spacing: 1px; }
     .win-lineup { display: flex; gap: 34px; align-items: flex-end; min-height: 150px; }
     .win-unit { display: flex; flex-direction: column; align-items: center; gap: 6px; animation: auraBob 1.15s ease-in-out infinite alternate; }
+    .win-unit:nth-child(2) { animation-delay: 0.22s; }
+    .win-unit:nth-child(3) { animation-delay: 0.44s; }
     .win-arms { display: flex; align-items: flex-end; gap: 4px; }
     .win-arm { width: 10px; height: 34px; border-radius: 6px; background: #fde68a; transform-origin: bottom center; animation: armWave 0.7s ease-in-out infinite alternate; }
     .win-body { width: 52px; height: 68px; border-radius: 14px 14px 8px 8px; border: 2px solid rgba(255,255,255,0.55); box-shadow: 0 0 28px rgba(56,189,248,0.5); }
@@ -78,10 +80,12 @@
     .home-shell { position: relative; display: flex; gap: 12px; flex: 1; min-height: 0; overflow: hidden; }
     .player-sidebar {
       position: relative; z-index: 35;
-      width: 264px; flex-shrink: 0;
+      width: 264px; flex-shrink: 0; height: 100%;
       background: var(--panel); border: 2px solid var(--accent-2); border-radius: 18px;
-      padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;
     }
+    .sidebar-top { display: flex; flex-direction: column; gap: 8px; }
+    .sidebar-footer { margin-top: auto; display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
     .sidebar-toggle-head {
       width: 100%; text-align: left; padding: 10px 12px; font-size: 0.84rem;
       background: var(--panel-2); border: 1.5px solid var(--accent-2); color: var(--accent-2);
@@ -131,7 +135,7 @@
     @media (max-width: 740px) {
       .modes { grid-template-columns: 1fr; }
       .home-shell { flex-direction: column; }
-      .player-sidebar { width: 100%; max-height: 44vh; }
+      .player-sidebar { width: 100%; height: auto; max-height: 44vh; }
     }
     .mode-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 14px; padding: 14px; text-align: left; color: var(--text); }
     .mode-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -193,7 +197,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.4 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">V2.5 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -214,10 +218,10 @@
     </div>
   </div>
 
-  <!-- HOME V2.4 -->
+  <!-- HOME V2.5 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.4</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.5</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -226,15 +230,19 @@
 
     <div class="home-shell" id="homeShell">
       <aside class="player-sidebar hidden" id="playerSidebar">
-        <button class="sidebar-toggle-head" id="sidebarHeaderToggle">Jogador: Guest-00000 ▴</button>
-        <button class="item-btn primary" id="sidebarLoginBtn">Fazer login</button>
-        <label class="sidebar-toggle-row">
-          <span>Notificações (Copa/DM)</span>
-          <input type="checkbox" id="sidebarNotifToggle" checked />
-        </label>
-        <button class="item-btn" id="toggleThemeBtn">Tema: Escuro</button>
-        <button class="item-btn" id="termsBtn">Termos de Uso</button>
-        <button class="item-btn" id="bugsBtn">Sugestões e Bugs</button>
+        <div class="sidebar-top">
+          <button class="sidebar-toggle-head" id="sidebarHeaderToggle">Jogador: Guest-00000 ▴</button>
+          <button class="item-btn primary" id="sidebarLoginBtn">Fazer login</button>
+          <label class="sidebar-toggle-row hidden" id="sidebarNotifWrap">
+            <span>Notificações (Copa/DM)</span>
+            <input type="checkbox" id="sidebarNotifToggle" checked />
+          </label>
+          <button class="item-btn" id="toggleThemeBtn">Tema: Escuro</button>
+        </div>
+        <div class="sidebar-footer">
+          <button class="item-btn" id="termsBtn">Termos de Uso</button>
+          <button class="item-btn" id="bugsBtn">Sugestões e Bugs</button>
+        </div>
       </aside>
 
       <div class="home-main">
@@ -249,7 +257,7 @@
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.4 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.5 BETA</div>
   </div>
 
   <!-- MODAL INFORMATIVO -->
@@ -260,7 +268,7 @@
     </div>
   </div>
 
-  <!-- FLUXO ÚNICO DE LOGIN (SIDEBAR E CONFIGURAÇÕES) -->
+  <!-- FLUXO ÚNICO DE LOGIN -->
   <div class="summary-overlay hidden" id="loginModal">
     <div class="summary-card">
       <div class="row" style="justify-content:space-between;">
@@ -424,8 +432,8 @@
       <strong>Comunidade</strong>
       <div class="row">
         <button class="discord-btn" id="discordLinkBtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+          <svg width="18" height="18" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
+            <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
           </svg>
           Entrar no Discord
         </button>
@@ -482,7 +490,7 @@
       <strong>Conta</strong>
       <div class="row" style="margin-top:8px;">
         <button class="primary" id="cfgLoginBtn">Fazer login</button>
-        <span class="note" id="accountStatus" style="margin:0;">Modo convidado ativo. Faça login para Competitivo, Ranking e Chat.</span>
+        <span class="note" id="accountStatus" style="margin:0;">Faça login para acessar mais recursos do jogo.</span>
       </div>
     </div>
     <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community">Comunidade</button><button data-open="cfg" class="active-tab">Config.</button></div>
@@ -492,7 +500,7 @@
   <div class="screen hidden" id="gameScreen">
     <div class="hud-tl"><div class="score" id="hudScore">AZUL 0 x 0 VERM</div><div class="clock" id="hudClock">03:00 • SALA ABERTA</div></div>
     <div class="telemetry hidden" id="telemetryHud">ALERTA 80% • aguardando impacto</div>
-    <div class="hud-tr"><button id="toggleSpecHudBtn">Esp.: OFF</button><button id="backMenuBtn">Sair</button><button class="primary" id="rematchBtn">Nova</button></div>
+    <div class="hud-tr"><button id="toggleSpecHudBtn">Esp.: OFF</button><button id="backMenuBtn">Sair</button></div>
     <div class="stage"><canvas id="canvas" width="1024" height="768"></canvas><div class="countdown hidden" id="countdown">3</div></div>
     <div class="touch-ui" id="touchUi">
       <div class="joy-zone" id="joyZone"><div class="joy-knob" id="joyKnob"></div></div>
@@ -537,6 +545,33 @@ function saveTeamRoster() { try { if (teamRoster) localStorage.setItem(TEAM_KEY,
 function pushHistory(entry) { matchHistory = [entry, ...matchHistory].slice(0, 25); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(matchHistory)); } catch {} }
 function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMessages.slice(-60))); } catch {} }
 
+let actx = null;
+function sfx(kind) {
+  if (cfg.vol <= 0.01) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination); const v = cfg.vol;
+    if (kind === "click") { o.type="sine"; o.frequency.setValueAtTime(540,t); o.frequency.exponentialRampToValueAtTime(360,t+0.035); g.gain.setValueAtTime(0.035*v,t); g.gain.exponentialRampToValueAtTime(0.0008,t+0.04); o.start(t); o.stop(t+0.045); }
+    else if (kind === "start") { o.type="triangle"; o.frequency.setValueAtTime(420,t); o.frequency.exponentialRampToValueAtTime(760,t+0.14); g.gain.setValueAtTime(0.08*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); o.start(t); o.stop(t+0.17); }
+    else if (kind === "touch") { o.type="triangle"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(95,t+0.07); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08); o.start(t); o.stop(t+0.08); }
+    else if (kind === "post") { o.type="square"; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(240,t+0.12); g.gain.setValueAtTime(0.14*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.13); o.start(t); o.stop(t+0.13); }
+    else if (kind === "kick") { o.type="sine"; o.frequency.setValueAtTime(175,t); o.frequency.exponentialRampToValueAtTime(55,t+0.14); g.gain.setValueAtTime(0.24*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.start(t); o.stop(t+0.15); }
+    else if (kind === "whistle") { o.type="sine"; o.frequency.setValueAtTime(2700,t); o.frequency.linearRampToValueAtTime(2480,t+0.32); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.34); o.start(t); o.stop(t+0.34); }
+    else if (kind === "goal") { o.type="sawtooth"; o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(320,t+0.45); g.gain.setValueAtTime(0.18*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.75); o.start(t); o.stop(t+0.75); }
+  } catch {}
+}
+
+document.addEventListener("pointerdown", e => {
+  const target = e.target.closest("button, .hub-tile, .mode-card, .room-pill, .char-card");
+  if (!target || target.disabled) return;
+  if (target.closest("#playerSidebar")) return; // sem clique dentro da sidebar
+  if (target.id === "readyStartBtn") return; // tem som próprio de início
+  if (target.closest(".touch-ui")) return; // sem clique nos controles de jogo
+  sfx("click");
+}, true);
+
 const ALL_SUBS = ["screen-play", "screen-comp", "screen-char", "screen-stats", "screen-history", "screen-news", "screen-community", "screen-cfg"];
 function showScreen(name) {
   document.getElementById("homeScreen").classList.toggle("hidden", name !== "home");
@@ -550,16 +585,14 @@ function showScreen(name) {
   if (name === "comp") { syncCharLabels(); renderQueueLobby(); renderTeamRoster(); }
 }
 
-document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => {
-  toggleSidebar(false);
-  showScreen(btn.dataset.open);
-}));
+document.querySelectorAll("[data-open]").forEach(btn => btn.addEventListener("click", () => { toggleSidebar(false); showScreen(btn.dataset.open); }));
 document.querySelectorAll("[data-back]").forEach(btn => btn.addEventListener("click", () => showScreen(btn.dataset.back)));
 
 function toggleSidebar(force) {
   const sb = document.getElementById("playerSidebar");
   const open = typeof force === "boolean" ? force : sb.classList.contains("hidden");
   sb.classList.toggle("hidden", !open);
+  sfx("click");
 }
 document.getElementById("profileSidebarBtn").onclick = () => toggleSidebar();
 document.getElementById("sidebarHeaderToggle").onclick = () => toggleSidebar(false);
@@ -576,7 +609,6 @@ function openInfoModal(title, bodyHtml) {
 }
 document.getElementById("closeInfoModalBtn").onclick = () => { const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden"); };
 
-/* Login unificado */
 function openLoginModal() {
   toggleSidebar(false);
   document.getElementById("loginStepAccount").classList.remove("hidden");
@@ -602,36 +634,22 @@ document.getElementById("sidebarLoginBtn").onclick = () => {
 document.getElementById("loginContinueBtn").onclick = () => {
   const nick = (document.getElementById("loginNickInput").value || "").trim().slice(0, 18);
   const email = (document.getElementById("loginEmailInput").value || "").trim();
-  if (nick.length < 3 || !email.includes("@")) {
-    document.getElementById("loginModalStatus").textContent = "Preencha nome (mín. 3 letras) e um e-mail válido.";
-    return;
-  }
+  if (nick.length < 3 || !email.includes("@")) { document.getElementById("loginModalStatus").textContent = "Preencha nome (mín. 3 letras) e um e-mail válido."; return; }
   pendingCode = String(Math.floor(100000 + Math.random() * 900000));
   document.getElementById("loginVerifyHint").textContent = `Enviamos um código para ${email} (teste: ${pendingCode}).`;
   document.getElementById("loginCodeInput").value = pendingCode;
-  document.getElementById("loginStepAccount").classList.add("hidden");
-  document.getElementById("loginStepVerify").classList.remove("hidden");
+  document.getElementById("loginStepAccount").classList.add("hidden"); document.getElementById("loginStepVerify").classList.remove("hidden");
 };
 document.getElementById("loginGoogleBtn").onclick = () => {
   const nick = (document.getElementById("loginNickInput").value || "Jogador Google").trim().slice(0, 18);
   profile = { loggedIn: true, guestId: profile.guestId || guestCode, nick, email: "conta@google", verified: true, bioEnabled: true };
   saveProfile(); syncProfileUI(); renderStats(); closeLoginModal();
 };
-document.getElementById("loginBackStepBtn").onclick = () => {
-  document.getElementById("loginStepVerify").classList.add("hidden");
-  document.getElementById("loginStepAccount").classList.remove("hidden");
-};
+document.getElementById("loginBackStepBtn").onclick = () => { document.getElementById("loginStepVerify").classList.add("hidden"); document.getElementById("loginStepAccount").classList.remove("hidden"); };
 document.getElementById("loginConfirmBtn").onclick = () => {
   const code = (document.getElementById("loginCodeInput").value || "").trim();
   if (code.length < 4) { document.getElementById("loginModalStatus").textContent = "Digite o código de confirmação."; return; }
-  profile = {
-    loggedIn: true,
-    guestId: profile.guestId || guestCode,
-    nick: (document.getElementById("loginNickInput").value || "").trim().slice(0, 18),
-    email: (document.getElementById("loginEmailInput").value || "").trim(),
-    verified: true,
-    bioEnabled: document.getElementById("loginBioCheckbox").checked
-  };
+  profile = { loggedIn: true, guestId: profile.guestId || guestCode, nick: (document.getElementById("loginNickInput").value || "").trim().slice(0, 18), email: (document.getElementById("loginEmailInput").value || "").trim(), verified: true, bioEnabled: document.getElementById("loginBioCheckbox").checked };
   saveProfile(); syncProfileUI(); renderStats(); closeLoginModal();
 };
 
@@ -653,20 +671,17 @@ function syncProfileUI() {
   document.getElementById("profileSidebarBtn").textContent = `Jogador: ${label} ▾`;
   document.getElementById("sidebarHeaderToggle").textContent = `Jogador: ${label} ▴`;
   document.getElementById("sidebarLoginBtn").textContent = profile.loggedIn ? "Sair / Logoff" : "Fazer login";
+  document.getElementById("sidebarNotifWrap").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("cfgLoginBtn").textContent = profile.loggedIn ? "Trocar conta" : "Fazer login";
   document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
   document.getElementById("sendDmBtn").disabled = !profile.loggedIn;
-  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como "${profile.nick}".` : `Modo convidado (${profile.guestId}). Faça login para Competitivo, Ranking e Chat.`;
+  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como "${profile.nick}".` : "Faça login para acessar mais recursos do jogo.";
 }
 syncProfileUI();
 
-function formatCupHourLocal(utcHour) {
-  const localH = (utcHour + tzOffset + 24) % 24;
-  return `${String(localH).padStart(2, "0")}:00 (${tzLabel})`;
-}
+function formatCupHourLocal(utcHour) { const localH = (utcHour + tzOffset + 24) % 24; return `${String(localH).padStart(2, "0")}:00 (${tzLabel})`; }
 function syncTzTexts() {
-  const txt = `Servidor ${region} • Copa padrão: ${formatCupHourLocal(23)}`;
-  document.getElementById("tourneyInfo").textContent = txt;
+  document.getElementById("tourneyInfo").textContent = `Servidor ${region} • Copa padrão: ${formatCupHourLocal(23)}`;
   document.getElementById("soloCupTitle").textContent = `Copa ${region} • ${formatCupHourLocal(23)}`;
 }
 document.getElementById("tzSelect").onchange = e => { const [off, lbl] = e.target.value.split("|"); tzOffset = Number(off); tzLabel = lbl; syncTzTexts(); };
@@ -676,13 +691,9 @@ function getSpecById(id) { return ROSTER.find(x => x.id === id) || ROSTER[0]; }
 function formatDecimalAttrs(c) {
   const delayMap = { kai: 0.2, bruno: 0.2, sol: 0.2, tadeu: 0.2, leo: 0.3 };
   const spdMap = { kai: 2.5, bruno: 2.3, sol: 2.4, tadeu: 2.1, leo: 1.8 };
-  return { vel: Number((1.6 + (c.spdFree - 70) * 0.04).toFixed(1)), chute: Number((2.0 + (c.kick - 70) * 0.05).toFixed(1)), slideVel: spdMap[c.id] ?? 2.2, slideDist: Number(c.slideDistMult.toFixed(1)), delaySec: delayMap[c.id] ?? 0.2 };
+  return { vel: Number(Math.max(1.0, (1.6 + (c.spdFree - 70) * 0.04) - 0.2).toFixed(1)), chute: Number((2.0 + (c.kick - 70) * 0.05).toFixed(1)), slideVel: spdMap[c.id] ?? 2.2, slideDist: Number(c.slideDistMult.toFixed(1)), delaySec: delayMap[c.id] ?? 0.2 };
 }
-function syncCharLabels() {
-  const sp = getSpecById(selectedChar);
-  document.getElementById("selectedCharBadge").textContent = sp.name;
-  document.getElementById("compSelectedCharPill").textContent = sp.name;
-}
+function syncCharLabels() { const sp = getSpecById(selectedChar); document.getElementById("selectedCharBadge").textContent = sp.name; document.getElementById("compSelectedCharPill").textContent = sp.name; }
 
 function playVignette(subtitle, ms, after, winnerTeam = null) {
   const el = document.getElementById("vignette"), titleEl = document.getElementById("vignetteTitle"), lineupEl = document.getElementById("winLineup");
@@ -697,7 +708,7 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.4 BETA • 2.5D", 500));
+window.addEventListener("load", () => playVignette("V2.5 BETA • 2.5D", 500));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
@@ -720,9 +731,7 @@ document.querySelectorAll("#modeGrid .mode-card").forEach(el => {
 document.getElementById("specToggle").onchange = e => { isSpectator = mode === "Competitivo" ? false : e.target.checked; };
 document.getElementById("trainBotsToggle").onchange = e => { trainWithBots = e.target.checked; };
 document.getElementById("telemetryToggle").onchange = e => { showTelemetry = e.target.checked; };
-document.querySelectorAll("#openRooms .room-pill").forEach(el => {
-  el.onclick = () => { document.querySelectorAll("#openRooms .room-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); lockedFormat = el.dataset.fmt; };
-});
+document.querySelectorAll("#openRooms .room-pill").forEach(el => { el.onclick = () => { document.querySelectorAll("#openRooms .room-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); lockedFormat = el.dataset.fmt; }; });
 
 function openCharScreen(returnTo) { charReturnScreen = returnTo; showScreen("char"); }
 document.getElementById("pickCharFromPlayBtn").onclick = () => openCharScreen("play");
@@ -734,10 +743,7 @@ function setCompTab(which) {
   document.getElementById("compSoloCupPanel").classList.toggle("hidden", which !== "solo");
   document.getElementById("compTeamCupPanel").classList.toggle("hidden", which !== "team");
 }
-document.getElementById("compAdvanceBtn").onclick = () => {
-  if (!profile.loggedIn) { openLoginModal(); return; }
-  showScreen("comp");
-};
+document.getElementById("compAdvanceBtn").onclick = () => { if (!profile.loggedIn) { openLoginModal(); return; } showScreen("comp"); };
 document.getElementById("compSubRankedBtn").onclick = () => setCompTab("ranked");
 document.getElementById("compSubSoloCupBtn").onclick = () => setCompTab("solo");
 document.getElementById("compSubTeamCupBtn").onclick = () => { setCompTab("team"); renderTeamRoster(); };
@@ -767,21 +773,11 @@ function renderTeamRoster() {
   const box = document.getElementById("teamRosterBox");
   if (!teamRoster) { box.textContent = "Nenhuma equipe ativa ainda. Crie uma equipe (máx. 5 jogadores)."; return; }
   document.getElementById("teamCodePill").textContent = `Código: ${teamRoster.code}`;
-  const elapsedHrs = (Date.now() - (teamRoster.createdAt || Date.now())) / 36e5;
-  const eligible = elapsedHrs >= 24;
+  const elapsedHrs = (Date.now() - (teamRoster.createdAt || Date.now())) / 36e5, eligible = elapsedHrs >= 24;
   box.innerHTML = `<strong>Capitão: ${teamRoster.captain}</strong> • <span>Elenco: ${teamRoster.members.length}/5</span><br>Jogadores: ${teamRoster.members.join(", ")}<br><strong style="color:${eligible?"var(--accent)":"var(--warn)"}">${eligible ? "✓ Elegível (24h+)" : `⏳ Restam ${Math.max(0,24-elapsedHrs).toFixed(1)}h para elegibilidade`}</strong>`;
 }
-document.getElementById("createTeamCodeBtn").onclick = () => {
-  const code = "T" + Math.floor(10000 + Math.random() * 90000);
-  teamRoster = { code, captain: profile.nick, members: [profile.nick], createdAt: Date.now() };
-  saveTeamRoster(); renderTeamRoster();
-};
-document.getElementById("joinTeamCodeBtn").onclick = () => {
-  const code = (document.getElementById("joinTeamCodeInput").value || "").trim().toUpperCase();
-  if (!code) return;
-  teamRoster = { code, captain: "Capitão", members: ["Capitão", profile.nick].slice(0, 5), createdAt: Date.now() };
-  saveTeamRoster(); renderTeamRoster();
-};
+document.getElementById("createTeamCodeBtn").onclick = () => { teamRoster = { code: "T" + Math.floor(10000 + Math.random() * 90000), captain: profile.nick, members: [profile.nick], createdAt: Date.now() }; saveTeamRoster(); renderTeamRoster(); };
+document.getElementById("joinTeamCodeBtn").onclick = () => { const code = (document.getElementById("joinTeamCodeInput").value || "").trim().toUpperCase(); if (!code) return; teamRoster = { code, captain: "Capitão", members: ["Capitão", profile.nick].slice(0, 5), createdAt: Date.now() }; saveTeamRoster(); renderTeamRoster(); };
 
 function renderNews() {
   const items = [{ title: `Copa ${region} • ${formatCupHourLocal(23)}`, meta: "Calendário", body: "Inscrições abertas até 2 min antes. Torneio por equipes exige máx. 5 jogadores e 24h." }];
@@ -792,38 +788,24 @@ function renderNews() {
 document.getElementById("refreshNewsBtn").onclick = renderNews;
 
 function renderChat() {
-  const peer = document.getElementById("dmPeerSelect").value;
-  const list = chatMessages.filter(m => m.peer === peer);
+  const peer = document.getElementById("dmPeerSelect").value, list = chatMessages.filter(m => m.peer === peer);
   document.getElementById("chatBox").innerHTML = list.length ? list.map(m => `<div class="chat-msg ${m.mine?"me":""}"><strong>${m.author}</strong>: ${m.text}</div>`).join("") : `<div class="chat-msg"><span style="color:var(--muted)">Sem mensagens neste canal.</span></div>`;
 }
 document.getElementById("dmPeerSelect").onchange = renderChat;
 document.getElementById("sendDmBtn").onclick = () => {
   if (!profile.loggedIn) { openLoginModal(); return; }
-  const input = document.getElementById("dmInput"), txt = input.value.trim();
-  if (!txt) return;
+  const input = document.getElementById("dmInput"), txt = input.value.trim(); if (!txt) return;
   chatMessages.push({ peer: document.getElementById("dmPeerSelect").value, author: profile.nick, text: txt, mine: true });
   saveChat(); input.value = ""; renderChat();
 };
 
-document.getElementById("rankTeamsTabBtn").onclick = () => {
-  document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab");
-  document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats();
-};
-document.getElementById("rankPlayersTabBtn").onclick = () => {
-  document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab");
-  document.getElementById("playersTableWrap").classList.remove("hidden"); document.getElementById("teamsTableWrap").classList.add("hidden"); renderStats();
-};
-document.querySelectorAll("[data-stat]").forEach(btn => {
-  btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); };
-});
-document.getElementById("exportStatsBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_4.json"; a.click();
-};
+document.getElementById("rankTeamsTabBtn").onclick = () => { document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats(); };
+document.getElementById("rankPlayersTabBtn").onclick = () => { document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab"); document.getElementById("playersTableWrap").classList.remove("hidden"); document.getElementById("teamsTableWrap").classList.add("hidden"); renderStats(); };
+document.querySelectorAll("[data-stat]").forEach(btn => { btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); }; });
+document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_5.json"; a.click(); };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
-  const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts";
-  const rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
+  const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts", rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
   document.getElementById("statsBody").innerHTML = rows.map((r, i) => `<tr><td>${i+1}</td><td>${r.name}</td><td>${r.j}</td><td>${r.v}</td><td>${r.e}</td><td>${r.d}</td><td>${r.gp}</td><td>${r.gc}</td><td>${r.cs}</td><td>${r.pts}</td></tr>`).join("");
   const pRows = [{ name: "Capitão SA", elo: 1245, g: 14, ast: 9, mvp: 5 }, { name: "LéoBR", elo: 1190, g: 11, ast: 7, mvp: 3 }];
   if (profile.loggedIn) pRows.unshift({ name: `${profile.nick} (Você)`, elo: eloByRegion[region], g: matchHistory.reduce((a,h)=>a+h.blue,0), ast: 0, mvp: matchHistory.filter(h=>(h.mvp||"").includes(profile.nick)).length, me: true });
@@ -862,32 +844,12 @@ document.getElementById("cfgVol").oninput = e => cfg.vol = Number(e.target.value
 document.getElementById("cfgJoy").onchange = e => { cfg.joy = e.target.value; document.getElementById("joyZone").style.transform = cfg.joy === "compact" ? "scale(0.8)" : "scale(1)"; };
 document.getElementById("fsBtn").onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.().catch(()=>{}); };
 
-/* Motor 2.5D estável 60Hz */
-let actx = null;
-function sfx(kind) {
-  if (cfg.vol <= 0.01) return;
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-    o.connect(g); g.connect(actx.destination); const v = cfg.vol;
-    if (kind === "touch") { o.type="triangle"; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(95,t+0.07); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.08); o.start(t); o.stop(t+0.08); }
-    else if (kind === "post") { o.type="square"; o.frequency.setValueAtTime(520,t); o.frequency.exponentialRampToValueAtTime(240,t+0.12); g.gain.setValueAtTime(0.14*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.13); o.start(t); o.stop(t+0.13); }
-    else if (kind === "kick") { o.type="sine"; o.frequency.setValueAtTime(175,t); o.frequency.exponentialRampToValueAtTime(55,t+0.14); g.gain.setValueAtTime(0.24*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.15); o.start(t); o.stop(t+0.15); }
-    else if (kind === "whistle") { o.type="sine"; o.frequency.setValueAtTime(2700,t); o.frequency.linearRampToValueAtTime(2480,t+0.32); g.gain.setValueAtTime(0.12*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.34); o.start(t); o.stop(t+0.34); }
-    else if (kind === "goal") { o.type="sawtooth"; o.frequency.setValueAtTime(160,t); o.frequency.linearRampToValueAtTime(320,t+0.45); g.gain.setValueAtTime(0.18*v,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.75); o.start(t); o.stop(t+0.75); }
-  } catch {}
-}
 const keys = {}, input = { dx: 0, dy: 0, actionHeld: false, actionAim: null, slideBuf: 0, kickBuf: 0 };
 window.addEventListener("keydown", e => { keys[e.code]=true; if (e.code==="ShiftLeft"||e.code==="ShiftRight") input.slideBuf=8; if (e.code==="Space"||e.code==="KeyQ") input.kickBuf=8; });
 window.addEventListener("keyup", e => { keys[e.code]=false; });
 const joyZone = document.getElementById("joyZone"), joyKnob = document.getElementById("joyKnob");
 let joyId = null;
-function setJoy(cx, cy) {
-  const r = joyZone.getBoundingClientRect(); let vx = cx-(r.left+r.width/2), vy = cy-(r.top+r.height/2);
-  const d = Math.hypot(vx,vy), max = 38; if (d>max) { vx=vx/d*max; vy=vy/d*max; }
-  joyKnob.style.transform = `translate(${vx}px,${vy}px)`; input.dx = d<8?0:vx/max; input.dy = d<8?0:vy/max;
-}
+function setJoy(cx, cy) { const r = joyZone.getBoundingClientRect(); let vx = cx-(r.left+r.width/2), vy = cy-(r.top+r.height/2); const d = Math.hypot(vx,vy), max = 38; if (d>max) { vx=vx/d*max; vy=vy/d*max; } joyKnob.style.transform = `translate(${vx}px,${vy}px)`; input.dx = d<8?0:vx/max; input.dy = d<8?0:vy/max; }
 joyZone.addEventListener("pointerdown", e => { joyId=e.pointerId; joyZone.setPointerCapture(e.pointerId); setJoy(e.clientX,e.clientY); });
 joyZone.addEventListener("pointermove", e => { if (e.pointerId===joyId) setJoy(e.clientX,e.clientY); });
 const endJoy = e => { if (e.pointerId===joyId) { joyId=null; joyKnob.style.transform="translate(0,0)"; input.dx=0; input.dy=0; } };
@@ -914,28 +876,24 @@ btnAction.addEventListener("pointerup", endAction); btnAction.addEventListener("
 const canvas = document.getElementById("canvas"), ctx = canvas.getContext("2d");
 let players = [], ball = {}, postFlash = null, lastTouch = null, lastPasser = null, score = { blue: 0, red: 0 };
 let matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 };
-let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalPause = 0, slideLockCd = 0, countdownTimer = null, dbgInfo = "ALERTA 80% • aguardando impacto";
-let lastHudKey = "";
+let timeLeft = 180, overtime = false, cam = { x: 0, y: 0 }, running = false, matchEnded = false, goalPause = 0, slideLockCd = 0, countdownTimer = null, dbgInfo = "ALERTA 80% • aguardando impacto", lastHudKey = "";
 function fieldRect() { const f = FORMATS[lockedFormat]; return { x: -f.w/2, y: -f.h/2, w: f.w, h: f.h, goal: f.goal, goalDepth: f.goalDepth, n: f.n }; }
 function isInOwnBox(p, f) { const boxW = f.goal * 1.85, boxH = f.h * 0.16; return Math.abs(p.x) <= boxW / 2 && (p.team === "blue" ? p.y >= f.y + f.h - boxH : p.y <= f.y + boxH); }
 function project25D(x, y, z = 0) { const f = fieldRect(), t = Math.max(0, Math.min(1.15, (y - f.y) / f.h)), taper = 0.86 + t * 0.18; return { x: canvas.width/2 + x * taper * cfg.zoom, y: canvas.height/2 + ((y - cam.y) * 0.8 - z * 0.82) * cfg.zoom, scale: taper * cfg.zoom }; }
 function playerRadius(spec) { return 16.5 + (spec.size - 80) * 0.26; }
-function spdFromRating(r, withBall) { return (1.85 + (r - 60) * 0.032) * PACE * (withBall ? 0.92 : 1.0); }
+function spdFromRating(r, withBall) { return Math.max(0.4, ((1.85 + (r - 60) * 0.032) * PACE - 0.12) * (withBall ? 0.92 : 1.0)); }
 function playerMaxShot(spec) { return Math.min(SHOT_MAX, (5.4 + (spec.kick - 60) * 0.16) * PACE * 1.15 * 1.5 * SHOT_BOOST); }
 function updateHud() {
   const mins = String(Math.floor(timeLeft/60)).padStart(2,"0"), secs = String(Math.floor(timeLeft%60)).padStart(2,"0");
   const clkText = mode === "Treino" ? `TREINO • LIVRE${isSpectator?" • ESP":""}` : `${overtime?"PRO ":""}${mins}:${secs} • ${mode.toUpperCase()}${isSpectator?" • ESP":""}`;
-  const user = players.find(p => p.isUser), hasBall = Boolean(user && ball.owner === user);
-  const actText = hasBall ? (input.actionAim !== null ? "MIRAR" : "CHUTE") : "SLIDE";
+  const user = players.find(p => p.isUser), hasBall = Boolean(user && ball.owner === user), actText = hasBall ? (input.actionAim !== null ? "MIRAR" : "CHUTE") : "SLIDE";
   const key = `${score.blue}|${score.red}|${clkText}|${overtime}|${isSpectator}|${actText}|${showTelemetry}|${dbgInfo}`;
-  if (key === lastHudKey) return;
-  lastHudKey = key;
+  if (key === lastHudKey) return; lastHudKey = key;
   document.getElementById("hudScore").textContent = `AZUL ${score.blue} x ${score.red} VERM`;
   const clk = document.getElementById("hudClock"); clk.textContent = clkText; clk.classList.toggle("ot", overtime);
   btnAction.textContent = actText; btnAction.classList.toggle("slide-mode", !hasBall);
   const specBtn = document.getElementById("toggleSpecHudBtn"); specBtn.classList.toggle("hidden", mode === "Competitivo"); specBtn.textContent = `Esp.: ${isSpectator ? "ON" : "OFF"}`;
-  const showDbg = showTelemetry && mode === "Treino";
-  document.getElementById("telemetryHud").classList.toggle("hidden", !showDbg);
+  const showDbg = showTelemetry && mode === "Treino"; document.getElementById("telemetryHud").classList.toggle("hidden", !showDbg);
   if (showDbg) document.getElementById("telemetryHud").textContent = `v=${Math.hypot(ball.vx, ball.vy).toFixed(1)} • ${dbgInfo}`;
 }
 function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUser, label, spec, slot, laneX: x, x, y, vx: 0, vy: 0, dirX: 0, dirY: team === "blue" ? -1 : 1, aimAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, forcedShotAngle: null, overrideSlideDir: false, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1, slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0, stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 } }; }
@@ -1128,27 +1086,22 @@ function draw() {
   } catch (err) { ctx.fillStyle="#08121e"; ctx.fillRect(0,0,canvas.width,canvas.height); ctx.fillStyle="#f87171"; ctx.font="16px monospace"; ctx.fillText("Erro: "+err.message,24,40); }
 }
 function enterGame() {
+  sfx("start");
   isSpectator = mode === "Competitivo" || mode === "Sala Aberta" ? false : document.getElementById("specToggle").checked;
   trainWithBots = document.getElementById("trainBotsToggle").checked; showTelemetry = document.getElementById("telemetryToggle").checked;
   playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 550, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
 }
 document.getElementById("readyStartBtn").onclick = enterGame;
-document.getElementById("toggleSpecHudBtn").onclick = toggleSpectatorInPlace;
-document.getElementById("rematchBtn").onclick = () => { spawnPositions(false); running=false; startCountdown(null,()=>running=true); };
-document.getElementById("backMenuBtn").onclick = () => { clearCountdown(); running=false; spawnPositions(false); returnToMenuWithVignette("VOLTANDO AO INÍCIO"); };
+document.getElementById("toggleSpecHudBtn").onclick = () => { sfx("click"); toggleSpectatorInPlace(); };
+document.getElementById("backMenuBtn").onclick = () => { sfx("click"); clearCountdown(); running=false; spawnPositions(false); returnToMenuWithVignette("VOLTANDO AO INÍCIO"); };
 
 const FIXED_DT = 1000 / 60;
 let prevNow = performance.now(), acc = 0;
 function loop(now) {
   const frameDt = Math.min(100, Math.max(0, now - prevNow));
-  prevNow = now;
-  acc += frameDt;
-  while (acc >= FIXED_DT) {
-    step();
-    acc -= FIXED_DT;
-  }
-  draw();
-  requestAnimationFrame(loop);
+  prevNow = now; acc += frameDt;
+  while (acc >= FIXED_DT) { step(); acc -= FIXED_DT; }
+  draw(); requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 </script>
