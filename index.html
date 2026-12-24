@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.6 (2.5D)</title>
+  <title>Arena Draft • V2.7 (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -91,10 +91,17 @@
       padding: 12px; margin-right: 12px;
       display: flex; flex-direction: column; gap: 8px; overflow: hidden;
       opacity: 1; transform: translateX(0);
-      transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-width 0.45s ease;
+      transition:
+        max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        margin-right 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.3s ease,
+        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.3s ease;
     }
     .player-sidebar.collapsed {
-      max-width: 0; padding: 0; margin-right: 0; border-width: 0;
+      max-width: 0; padding: 0; margin-right: 0;
+      border-color: transparent;
       opacity: 0; transform: translateX(-28px); pointer-events: none;
     }
     .sidebar-top { display: flex; flex-direction: column; gap: 8px; min-width: 236px; }
@@ -167,6 +174,11 @@
     button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
     button.secondary { background: rgba(56,189,248,0.16); color: var(--accent-2); border-color: var(--accent-2); }
     button.discord-btn { background: #5865F2; color: #fff; border-color: #5865F2; display: inline-flex; align-items: center; gap: 8px; }
+    button.google-btn {
+      background: #ffffff; color: #1f2937; border: 1.5px solid #dadce0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700;
+    }
+    button.google-btn:hover { background: #f8fafc; }
     button.active-tab { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .chars { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin-top: 10px; }
     .char-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 14px; padding: 12px; text-align: left; color: var(--text); }
@@ -212,7 +224,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.6 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">V2.7 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -233,10 +245,10 @@
     </div>
   </div>
 
-  <!-- HOME V2.6 -->
+  <!-- HOME V2.7 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.6</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.7</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -248,6 +260,7 @@
         <div class="sidebar-top">
           <button class="sidebar-toggle-head" id="sidebarHeaderToggle">Jogador: Guest-00000 ▴</button>
           <button class="item-btn primary" id="sidebarLoginBtn">Fazer login</button>
+          <button class="item-btn hidden" id="sidebarRenameBtn">Alterar nome</button>
           <label class="sidebar-toggle-row hidden" id="sidebarNotifWrap">
             <span>Notificações (Copa/DM)</span>
             <input type="checkbox" id="sidebarNotifToggle" checked />
@@ -272,7 +285,7 @@
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.6 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.7 BETA</div>
   </div>
 
   <!-- MODAL INFORMATIVO -->
@@ -295,7 +308,15 @@
         <input id="loginEmailInput" type="email" placeholder="E-mail da conta" />
         <div class="row">
           <button class="primary" id="loginContinueBtn">Continuar</button>
-          <button class="secondary" id="loginGoogleBtn">Continuar com Google</button>
+          <button class="google-btn" id="loginGoogleBtn">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#FFC107" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"/>
+              <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"/>
+              <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238A11.91 11.91 0 0 1 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"/>
+              <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"/>
+            </svg>
+            Continuar com Google
+          </button>
         </div>
       </div>
       <div id="loginStepVerify" class="hidden history-list" style="margin-top:0;">
@@ -446,12 +467,12 @@
     <div class="topbar">
       <strong>Comunidade</strong>
       <div class="row">
-        <button class="discord-btn" id="discordLinkBtn">
+        <a class="discord-btn" href="https://discord.gg/X34GdAnqEq" target="_blank" rel="noopener noreferrer" style="text-decoration:none;padding:9px 12px;border-radius:10px;font-weight:800;font-size:0.9rem;">
           <svg width="18" height="18" viewBox="0 0 127.14 96.36" fill="currentColor" aria-hidden="true">
             <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
           </svg>
           Entrar no Discord
-        </button>
+        </a>
         <button data-back="home">Voltar ao Início</button>
       </div>
     </div>
@@ -525,6 +546,7 @@
 
 <script>
 const PACE = 0.70 * 0.85, SHOT_MAX = 40, SLIDE_KICK_MAX = 48, SHOT_BOOST = 1.10;
+const GOOGLE_CLIENT_ID = ""; // Cole aqui o Client ID do Google Cloud Console para OAuth real
 const ROSTER = [
   { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0, leftFooted: false },
   { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.46, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0, leftFooted: false },
@@ -633,7 +655,6 @@ function openInfoModal(title, bodyHtml) {
 document.getElementById("closeInfoModalBtn").onclick = () => { const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden"); };
 
 function openLoginModal() {
-  toggleSidebar(false, true);
   document.getElementById("loginStepAccount").classList.remove("hidden");
   document.getElementById("loginStepVerify").classList.add("hidden");
   document.getElementById("loginNickInput").value = profile.loggedIn ? profile.nick : "";
@@ -648,11 +669,19 @@ document.getElementById("sidebarLoginBtn").onclick = () => {
   if (profile.loggedIn) {
     const id = profile.guestId || guestCode;
     profile = { loggedIn: false, guestId: id, nick: id, email: "", verified: false, bioEnabled: false };
-    saveProfile(); syncProfileUI(); toggleSidebar(false, true);
+    saveProfile(); syncProfileUI();
     if (mode === "Competitivo") { mode = "Sala Aberta"; document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.toggle("active", b.dataset.mode === mode)); syncModeCondUI(); }
     return;
   }
   openLoginModal();
+};
+document.getElementById("sidebarRenameBtn").onclick = () => {
+  if (!profile.loggedIn) return;
+  const novo = prompt("Novo nome de jogador (mín. 3 letras):", profile.nick);
+  if (novo && novo.trim().length >= 3) {
+    profile.nick = novo.trim().slice(0, 18);
+    saveProfile(); syncProfileUI(); renderStats();
+  }
 };
 document.getElementById("loginContinueBtn").onclick = () => {
   const nick = (document.getElementById("loginNickInput").value || "").trim().slice(0, 18);
@@ -664,9 +693,11 @@ document.getElementById("loginContinueBtn").onclick = () => {
   document.getElementById("loginStepAccount").classList.add("hidden"); document.getElementById("loginStepVerify").classList.remove("hidden");
 };
 document.getElementById("loginGoogleBtn").onclick = () => {
-  const nick = (document.getElementById("loginNickInput").value || "Jogador Google").trim().slice(0, 18);
-  profile = { loggedIn: true, guestId: profile.guestId || guestCode, nick, email: "conta@google", verified: true, bioEnabled: true };
-  saveProfile(); syncProfileUI(); renderStats(); closeLoginModal();
+  if (!GOOGLE_CLIENT_ID) {
+    document.getElementById("loginModalStatus").textContent = "Para abrir o login real do Google, configure o GOOGLE_CLIENT_ID no Google Cloud Console. Por enquanto, use nome + e-mail acima.";
+    return;
+  }
+  document.getElementById("loginModalStatus").textContent = "Iniciando autenticação Google...";
 };
 document.getElementById("loginBackStepBtn").onclick = () => { document.getElementById("loginStepVerify").classList.add("hidden"); document.getElementById("loginStepAccount").classList.remove("hidden"); };
 document.getElementById("loginConfirmBtn").onclick = () => {
@@ -686,14 +717,14 @@ document.getElementById("sidebarNotifToggle").onchange = e => {
   if (cfg.notifDm && "Notification" in window && Notification.permission === "default") Notification.requestPermission?.().catch(()=>{});
 };
 document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Beta gratuito do Arena Draft. Contas Guest são temporárias e não participam de rankings nem do modo Competitivo.");
-document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Relate bugs pelo chat da Comunidade (contas logadas) ou exporte o JSON em Rankings.");
-document.getElementById("discordLinkBtn").onclick = () => openInfoModal("Discord Oficial", "Adicione aqui o link de convite do seu servidor oficial quando ele estiver criado.");
+document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Relate bugs pelo chat da Comunidade (contas logadas) ou no Discord oficial.");
 
 function syncProfileUI() {
   const label = profile.loggedIn ? profile.nick : profile.guestId;
   document.getElementById("profileSidebarBtn").textContent = `Jogador: ${label} ▾`;
   document.getElementById("sidebarHeaderToggle").textContent = `Jogador: ${label} ▴`;
   document.getElementById("sidebarLoginBtn").textContent = profile.loggedIn ? "Sair / Logoff" : "Fazer login";
+  document.getElementById("sidebarRenameBtn").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("sidebarNotifWrap").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("cfgLoginBtn").textContent = profile.loggedIn ? "Trocar conta" : "Fazer login";
   document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
@@ -731,7 +762,7 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.6 BETA • 2.5D", 1000));
+window.addEventListener("load", () => playVignette("V2.7 BETA • 2.5D", 1000));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
@@ -828,7 +859,7 @@ document.getElementById("sendDmBtn").onclick = () => {
 document.getElementById("rankTeamsTabBtn").onclick = () => { document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats(); };
 document.getElementById("rankPlayersTabBtn").onclick = () => { document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab"); document.getElementById("playersTableWrap").classList.remove("hidden"); document.getElementById("teamsTableWrap").classList.add("hidden"); renderStats(); };
 document.querySelectorAll("[data-stat]").forEach(btn => { btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); }; });
-document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_6.json"; a.click(); };
+document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_7.json"; a.click(); };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
   const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts", rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
@@ -1082,27 +1113,40 @@ function drawHair8(ctx, spec, x, y, s, oct, isSlide) {
   else if (spec.hairStyle === "stache") { ctx.beginPath(); ctx.arc(x+xShift*0.5, y-2.5*s, 7.6*s, Math.PI, 0); ctx.fill(); if (!isSlide && (oct === 1 || oct === 2 || oct === 3)) ctx.fillRect(x-5*s+xShift, y+2.2*s, 10*s, 2.8*s); }
   else if (spec.hairStyle === "ninja") { ctx.beginPath(); ctx.arc(x+xShift*0.5, y-2*s, 7.5*s, Math.PI, 0); ctx.fill(); ctx.fillStyle = "#0f172a"; ctx.fillRect(x-8.5*s+xShift*0.4, y-4.5*s, 17*s, 3.2*s); }
 }
-function drawLegsWithKick(ctx, p, pt, s, swing) {
+function getKickAnim(p, s) {
+  if (p.windupTimer <= 0) return null;
+  const t = 1 - (p.windupTimer / Math.max(1, p.windupMax));
+  const kickSide = p.spec.leftFooted ? -1 : 1; // Sol = esquerda (-1), demais = direita (+1)
+  const perpX = -p.dirY, perpY = p.dirX;
+  const swing = (t < 0.45 ? -t / 0.45 : (t - 0.45) / 0.55) * 11.5 * s;
+  const armSpread = Math.sin(t * Math.PI) * 5.5 * s;
+  const lean = -kickSide * Math.sin(t * Math.PI) * 2.4 * s;
+  return { t, kickSide, perpX, perpY, swing, armSpread, lean };
+}
+function drawLegsWithKick(ctx, p, pt, s, strideSwing) {
   ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5.5*s; ctx.lineCap = "round";
-  if (p.windupTimer > 0) {
-    const t = 1 - (p.windupTimer / Math.max(1, p.windupMax));
-    const leftFooted = Boolean(p.spec.leftFooted);
-    const kickSide = leftFooted ? -1 : 1;
-    const supportX = pt.x - kickSide * 5.2 * s;
-    const kickSwing = (t * 2 - 1) * 10.5 * s;
-    const kickForward = Math.sin(t * Math.PI) * 6.5 * s;
-    const kickX = pt.x + kickSide * 5.2 * s + p.dirX * kickSwing;
-    const kickY = pt.y + 1.5 * s + p.dirY * kickForward;
+  const ka = getKickAnim(p, s);
+  if (ka) {
+    const hipOff = 5.2 * s;
+    const supHipX = pt.x - ka.perpX * ka.kickSide * hipOff;
+    const supHipY = pt.y - 9.5 * s - ka.perpY * ka.kickSide * hipOff * 0.35;
+    const kickHipX = pt.x + ka.perpX * ka.kickSide * hipOff;
+    const kickHipY = pt.y - 9.5 * s + ka.perpY * ka.kickSide * hipOff * 0.35;
+    const supFootX = supHipX + p.dirX * (2.5 * s);
+    const supFootY = supHipY + 11.2 * s + p.dirY * (1.8 * s);
+    const kickFootX = kickHipX + p.dirX * ka.swing;
+    const kickFootY = kickHipY + 10.5 * s + p.dirY * ka.swing * 0.55;
     ctx.beginPath();
-    ctx.moveTo(supportX, pt.y - 9.5*s); ctx.lineTo(supportX, pt.y + 1.8*s);
-    ctx.moveTo(pt.x + kickSide * 5.2 * s, pt.y - 9.5*s); ctx.lineTo(kickX, kickY);
+    ctx.moveTo(supHipX, supHipY); ctx.lineTo(supFootX, supFootY);
+    ctx.moveTo(kickHipX, kickHipY); ctx.lineTo(kickFootX, kickFootY);
     ctx.stroke();
-    return;
+    return ka;
   }
   ctx.beginPath();
-  ctx.moveTo(pt.x-5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x-5.5*s+p.dirX*swing,pt.y+1.5*s);
-  ctx.moveTo(pt.x+5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x+5.5*s-p.dirX*swing,pt.y+1.5*s);
+  ctx.moveTo(pt.x-5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x-5.5*s+p.dirX*strideSwing,pt.y+1.5*s);
+  ctx.moveTo(pt.x+5.5*s,pt.y-9.5*s); ctx.lineTo(pt.x+5.5*s-p.dirX*strideSwing,pt.y+1.5*s);
   ctx.stroke();
+  return null;
 }
 function draw() {
   try {
@@ -1125,7 +1169,20 @@ function draw() {
         if (p.downedTimer > 0) { const secLeft = Math.max(1, Math.ceil(p.downedTimer / 60)), lift = (p.downedTimer <= 60 ? 1 - (p.downedTimer / 60) : 0) * 9 * s; ctx.fillStyle=shirt; ctx.fillRect(pt.x-13.5*s,pt.y-(8+lift)*s,27*s,11*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-17*s,pt.y-(3+lift)*s,6.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x-17*s, pt.y-(3+lift)*s, s, oct, true); ctx.font=`900 ${Math.max(11,13*s)}px system-ui`; ctx.textAlign="center"; ctx.lineWidth=3.2; ctx.strokeStyle="rgba(5,10,18,0.95)"; ctx.strokeText(String(secLeft), pt.x, pt.y-24*s); ctx.fillStyle="#facc15"; ctx.fillText(String(secLeft), pt.x, pt.y-24*s); }
         else if (p.slideTimer > 0) { ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.aimAngle); ctx.fillStyle="#0f172a"; ctx.fillRect(-13*s,-8.5*s,24*s,5.5*s); ctx.fillRect(-13*s,3*s,24*s,5.5*s); ctx.fillStyle=shirt; ctx.fillRect(-15*s,-6*s,14*s,12*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-20*s,0,7*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, -20*s, 0, s, oct, true); ctx.restore(); }
         else if (p.recoverTimer > 0) { const t = 1 - (p.recoverTimer / Math.max(1, p.recoverMax)), legLen = (8 + t * 2) * s, lift = t * 10 * s; ctx.strokeStyle="#0f172a"; ctx.lineWidth=5.5*s; ctx.beginPath(); ctx.moveTo(pt.x-4.5*s, pt.y-legLen-lift*0.4); ctx.lineTo(pt.x-9*s, pt.y+1.5*s); ctx.moveTo(pt.x+4.5*s, pt.y-legLen-lift*0.5); ctx.lineTo(pt.x+4.5*s, pt.y+1.5*s); ctx.stroke(); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s, pt.y-(16+lift)*s, 18.4*s, 14*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x, pt.y-(23+lift)*s, 7.6*s, 0, Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-(23+lift)*s, s, oct, false); }
-        else { const crouch = p.slideDelay > 0 ? 5*s : 0, swing=Math.sin(p.stride)*5.2*s; drawLegsWithKick(ctx, p, pt, s, swing); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s,pt.y-25*s+crouch,18.4*s,15.5*s); ctx.strokeStyle="#fde68a"; ctx.lineWidth=3.5*s; ctx.beginPath(); ctx.moveTo(pt.x-9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x-14*s,pt.y-13.5*s-swing*0.25); ctx.moveTo(pt.x+9.2*s,pt.y-21*s+crouch); ctx.lineTo(pt.x+14*s,pt.y-13.5*s+swing*0.25); ctx.stroke(); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x,pt.y-32*s+crouch,7.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-32*s+crouch, s, oct, false); }
+        else {
+          const crouch = p.slideDelay > 0 ? 5*s : 0, swing = Math.sin(p.stride)*5.2*s;
+          const ka = drawLegsWithKick(ctx, p, pt, s, swing);
+          const leanX = ka ? ka.lean * ka.perpX : 0;
+          const armOut = ka ? ka.armSpread : 0;
+          ctx.fillStyle = shirt; ctx.fillRect(pt.x-9.2*s+leanX, pt.y-25*s+crouch, 18.4*s, 15.5*s);
+          ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3.5*s;
+          ctx.beginPath();
+          ctx.moveTo(pt.x-9.2*s+leanX, pt.y-21*s+crouch); ctx.lineTo(pt.x-14*s-armOut+leanX, pt.y-13.5*s-swing*0.25-(ka?armOut*0.45:0));
+          ctx.moveTo(pt.x+9.2*s+leanX, pt.y-21*s+crouch); ctx.lineTo(pt.x+14*s+armOut+leanX, pt.y-13.5*s+swing*0.25-(ka?armOut*0.45:0));
+          ctx.stroke();
+          ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(pt.x+leanX, pt.y-32*s+crouch, 7.8*s, 0, Math.PI*2); ctx.fill();
+          drawHair8(ctx, p.spec, pt.x+leanX, pt.y-32*s+crouch, s, oct, false);
+        }
         ctx.font = `800 ${Math.max(10, 11*pt.scale)}px system-ui`; ctx.textAlign = "center"; ctx.lineWidth = 3.2; ctx.strokeStyle = "rgba(5, 10, 18, 0.95)"; ctx.strokeText(p.label, pt.x, pt.y - 49*pt.scale); ctx.fillStyle = tagColor; ctx.fillText(p.label, pt.x, pt.y - 49*pt.scale);
       } else drawClassicBall(it.o);
     }
