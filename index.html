@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.10 (2.5D)</title>
+  <title>Arena Draft • v0.3 Beta (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -179,7 +179,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.10 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">v0.3 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -205,10 +205,10 @@
     </div>
   </div>
 
-  <!-- HOME V2.10 -->
+  <!-- HOME v0.3 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.10</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">v0.3 BETA</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -245,7 +245,7 @@
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.10 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • v0.3 BETA</div>
   </div>
 
   <!-- MODAL INFORMATIVO -->
@@ -256,18 +256,17 @@
     </div>
   </div>
 
-  <!-- LOGIN SIMPLES + RECUPERAÇÃO PORTÁTIL (SEM GOOGLE) -->
+  <!-- LOGIN POR E-MAIL + CÓDIGO PORTÁTIL -->
   <div class="summary-overlay hidden" id="loginModal">
     <div class="summary-card">
       <div class="row" style="justify-content:space-between;">
-        <strong>Login &amp; Recuperação</strong>
+        <strong>Login por E-mail</strong>
         <button id="closeLoginModalBtn">Fechar</button>
       </div>
       <div id="loginStepAccount" class="history-list" style="margin-top:0;">
-        <input id="loginNickInput" type="text" placeholder="Nome de jogador (mín. 3 letras)" maxlength="18" />
-        <input id="loginEmailInput" type="email" placeholder="E-mail de referência (para lembrete/código)" />
+        <input id="loginEmailInput" type="email" placeholder="Seu e-mail" />
         <div class="row">
-          <button class="primary" id="loginContinueBtn">Entrar / Gerar Código</button>
+          <button class="primary" id="loginContinueBtn">Gerar código</button>
           <button class="secondary" id="openRestoreBoxBtn">Restaurar por código</button>
         </div>
       </div>
@@ -276,18 +275,18 @@
         <textarea id="recoveryCodeBox" rows="3" readonly></textarea>
         <div class="row">
           <button id="copyRecoveryBtn">Copiar código</button>
-          <button class="primary" id="loginConfirmBtn">Concluir e manter logado</button>
+          <button class="primary" id="loginConfirmBtn">Entrar</button>
           <button id="loginBackStepBtn">Voltar</button>
         </div>
       </div>
       <div id="loginStepRestore" class="hidden history-list" style="margin-top:0;">
-        <textarea id="restoreInputBox" rows="3" placeholder="Cole aqui o código de recuperação salvo..."></textarea>
+        <textarea id="restoreInputBox" rows="3" placeholder="Cole o código de recuperação..."></textarea>
         <div class="row">
-          <button class="primary" id="applyRestoreBtn">Restaurar progresso</button>
+          <button class="primary" id="applyRestoreBtn">Restaurar</button>
           <button id="cancelRestoreBtn">Voltar</button>
         </div>
       </div>
-      <div class="note" id="loginModalStatus">Sem servidor próprio, o código portátil restaura Elo, histórico e equipe em outro aparelho.</div>
+      <div class="note" id="loginModalStatus">O e-mail identifica sua conta; o código guarda seu progresso para outro aparelho.</div>
     </div>
   </div>
 
@@ -389,7 +388,7 @@
           <button id="rankPlayersTabBtn">Jogadores</button>
         </div>
         <div class="row" style="gap:6px;">
-          <button class="active-tab" data-stat="pts">Pts</button><button data-stat="gf">Gols</button><button data-stat="cs">CS</button><button id="exportStatsBtn">Exportar JSON</button>
+          <button class="active-tab" data-stat="pts">Pts</button><button data-stat="gf">Gols</button><button data-stat="cs">CS</button><button id="exportStatsBtn">Baixar JSON</button>
         </div>
       </div>
       <table id="teamsTableWrap"><thead><tr><th>#</th><th>Equipe</th><th>J</th><th>V</th><th>E</th><th>D</th><th>GP</th><th>GC</th><th>CS</th><th>Pts</th></tr></thead><tbody id="statsBody"></tbody></table>
@@ -428,7 +427,7 @@
       </div>
     </div>
     <div class="card">
-      <div class="row">
+      <div class="row" id="chatComposerRow">
         <select id="dmPeerSelect">
           <option value="Capitão SA">DM: Capitão SA</option>
           <option value="Lobby Geral">Lobby Geral</option>
@@ -438,7 +437,7 @@
         <button class="primary" id="sendDmBtn">Enviar</button>
       </div>
       <div class="chat-box" id="chatBox"></div>
-      <p class="note" id="chatGuestNote">Convidados podem apenas visualizar o chat. Faça login para enviar mensagens.</p>
+      <p class="note" id="chatGuestNote">Faça login para liberar o campo de mensagem.</p>
     </div>
     <div class="bottom-dock"><button data-open="play">Jogar</button><button data-open="stats">Rankings</button><button data-open="history">Histórico</button><button data-open="news">Notícias</button><button data-open="community" class="active-tab">Comunidade</button><button data-open="cfg">Config.</button></div>
   </div>
@@ -474,7 +473,7 @@
       </div>
     </div>
     <div class="card">
-      <strong>Conta &amp; Recuperação Portátil</strong>
+      <strong>Conta &amp; Backup</strong>
       <div class="row" style="margin-top:8px;">
         <button class="primary" id="cfgLoginBtn">Fazer login</button>
         <button id="exportBackupBtn">Baixar JSON</button>
@@ -613,17 +612,16 @@ function showLoginStep(step) {
 }
 function openLoginModal() {
   showLoginStep("account");
-  document.getElementById("loginNickInput").value = profile.loggedIn ? profile.nick : "";
   document.getElementById("loginEmailInput").value = profile.email || "";
-  document.getElementById("loginModalStatus").textContent = profile.loggedIn ? `Conectado como ${profile.nick}.` : "Sem servidor próprio, o código portátil restaura Elo, histórico e equipe em outro aparelho.";
+  document.getElementById("loginModalStatus").textContent = profile.loggedIn ? `Conectado como ${profile.email || profile.nick}.` : "O e-mail identifica sua conta; o código guarda seu progresso para outro aparelho.";
   const m = document.getElementById("loginModal"); m.classList.remove("hidden"); m.classList.add("open");
 }
 function closeLoginModal() { const m = document.getElementById("loginModal"); m.classList.remove("open"); m.classList.add("hidden"); }
 document.getElementById("closeLoginModalBtn").onclick = closeLoginModal;
 document.getElementById("cfgLoginBtn").onclick = openLoginModal;
 document.getElementById("exportBackupBtn").onclick = () => {
-  const blob = new Blob([JSON.stringify({ profile, eloByRegion, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-backup.json"; a.click();
+  const blob = new Blob([JSON.stringify({ version: "0.3-beta", profile, eloByRegion, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v0_3-beta.json"; a.click();
 };
 document.getElementById("sidebarLoginBtn").onclick = () => {
   if (profile.loggedIn) {
@@ -641,12 +639,13 @@ document.getElementById("sidebarRenameBtn").onclick = () => {
   if (novo && novo.trim().length >= 3) { profile.nick = novo.trim().slice(0, 18); saveProfile(); syncProfileUI(); renderStats(); }
 };
 document.getElementById("loginContinueBtn").onclick = () => {
-  const nick = (document.getElementById("loginNickInput").value || "").trim().slice(0, 18);
-  const email = (document.getElementById("loginEmailInput").value || "").trim();
-  if (nick.length < 3 || !email.includes("@")) { document.getElementById("loginModalStatus").textContent = "Preencha nome (mín. 3 letras) e um e-mail válido."; return; }
-  draftProfile = { loggedIn: true, guestId: profile.guestId || guestCode, nick, email, verified: true };
+  const email = (document.getElementById("loginEmailInput").value || "").trim().toLowerCase();
+  if (!email.includes("@")) { document.getElementById("loginModalStatus").textContent = "Informe um e-mail válido."; return; }
+  const defaultNick = email.split("@")[0].replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 14) || "Jogador";
+  const keepNick = profile.loggedIn && profile.email === email ? profile.nick : defaultNick;
+  draftProfile = { loggedIn: true, guestId: profile.guestId || guestCode, nick: keepNick, email, verified: true };
   document.getElementById("recoveryCodeBox").value = encodeRecoveryCode(draftProfile);
-  document.getElementById("loginVerifyHint").textContent = `Código portátil gerado para ${nick} (${email}). Guarde se trocar de celular:`;
+  document.getElementById("loginVerifyHint").textContent = `Código gerado para ${email}. Guarde para restaurar em outro aparelho:`;
   showLoginStep("verify");
 };
 document.getElementById("copyRecoveryBtn").onclick = async () => {
@@ -664,8 +663,8 @@ document.getElementById("cancelRestoreBtn").onclick = () => showLoginStep("accou
 document.getElementById("applyRestoreBtn").onclick = () => {
   try {
     const data = decodeRecoveryCode(document.getElementById("restoreInputBox").value);
-    if (!data?.p?.nick) throw new Error("inválido");
-    profile = { ...data.p, loggedIn: true, verified: true };
+    if (!data?.p?.email && !data?.p?.nick) throw new Error("inválido");
+    profile = { ...data.p, nick: data.p.nick || (data.p.email || "Jogador").split("@")[0], loggedIn: true, verified: true };
     if (data.eloByRegion) eloByRegion = { ...eloByRegion, ...data.eloByRegion };
     if (Array.isArray(data.matchHistory)) matchHistory = data.matchHistory.slice(0, 25);
     if (data.teamRoster !== undefined) teamRoster = data.teamRoster;
@@ -676,7 +675,7 @@ document.getElementById("applyRestoreBtn").onclick = () => {
 
 document.getElementById("toggleThemeBtn").onclick = () => { cfg.theme = cfg.theme === "dark" ? "light" : "dark"; document.body.classList.toggle("light-theme", cfg.theme === "light"); document.getElementById("toggleThemeBtn").textContent = `Tema: ${cfg.theme === "light" ? "Claro" : "Escuro"}`; };
 document.getElementById("sidebarNotifToggle").onchange = e => { cfg.notifDm = e.target.checked; if (cfg.notifDm && "Notification" in window && Notification.permission === "default") Notification.requestPermission?.().catch(()=>{}); };
-document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Beta gratuito do Arena Draft. Sem servidor próprio, use o código portátil ou Baixar JSON em Configurações para restaurar em outro aparelho.");
+document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Arena Draft v0.3 Beta. O arquivo JSON é um backup manual do navegador caso o jogador queira guardar fora do aparelho.");
 document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Relate bugs pelo chat da Comunidade (contas logadas) ou no Discord oficial.");
 
 function syncProfileUI() {
@@ -687,9 +686,10 @@ function syncProfileUI() {
   document.getElementById("sidebarRenameBtn").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("sidebarNotifWrap").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("cfgLoginBtn").textContent = profile.loggedIn ? "Trocar / Código" : "Fazer login";
+  document.getElementById("chatComposerRow").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
   document.getElementById("sendDmBtn").disabled = !profile.loggedIn;
-  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como "${profile.nick}".` : "Faça login para acessar mais recursos do jogo.";
+  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como ${profile.email || profile.nick}.` : "Faça login para acessar mais recursos do jogo.";
 }
 syncProfileUI();
 
@@ -719,7 +719,7 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.10 BETA • 2.5D", 1000));
+window.addEventListener("load", () => playVignette("v0.3 BETA • 2.5D", 1000));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
@@ -792,7 +792,7 @@ document.getElementById("sendDmBtn").onclick = () => { if (!profile.loggedIn) { 
 document.getElementById("rankTeamsTabBtn").onclick = () => { document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats(); };
 document.getElementById("rankPlayersTabBtn").onclick = () => { document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.add("hidden"); document.getElementById("playersTableWrap").classList.remove("hidden"); renderStats(); };
 document.querySelectorAll("[data-stat]").forEach(btn => { btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); }; });
-document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_10.json"; a.click(); };
+document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ version: "0.3-beta", region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v0_3-beta.json"; a.click(); };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
   const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts", rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
@@ -892,7 +892,7 @@ function updateHud() {
   const showDbg = showTelemetry && mode === "Treino"; document.getElementById("telemetryHud").classList.toggle("hidden", !showDbg);
   if (showDbg) document.getElementById("telemetryHud").textContent = `v=${Math.hypot(ball.vx, ball.vy).toFixed(1)} • ${dbgInfo}`;
 }
-function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUser, label, spec, slot, laneX: x, x, y, vx: 0, vy: 0, dirX: 0, dirY: team === "blue" ? -1 : 1, aimAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, forcedShotAngle: null, overrideSlideDir: false, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1, slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupMax: 1, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0, strideSign: 1, stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 } }; }
+function makePlayer(team, isUser, label, spec, slot, x, y) { return { team, isUser, label, spec, slot, laneX: x, x, y, vx: 0, vy: 0, dirX: 0, dirY: team === "blue" ? -1 : 1, aimAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, slideAngle: team === "blue" ? -Math.PI/2 : Math.PI/2, forcedShotAngle: null, overrideSlideDir: false, slideDelay: 0, slideTimer: 0, slideMax: 1, slideHitDone: false, recoverTimer: 0, recoverMax: 1, downedTimer: 0, downedMax: 1, slideCd: 0, postShotSlideCd: 0, windupTimer: 0, windupMax: 1, windupLob: false, touchLock: 0, acquireAge: 0, botDecisionCd: 12, stride: 0, stats: { goals: 0, assists: 0, intercepts: 0, steals: 0, saves: 0, ticks: 0 } }; }
 function spawnPositions(keepScore) {
   if (!keepScore) { score = { blue: 0, red: 0 }; matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 }; timeLeft = mode === "Treino" ? 0 : 180; overtime = false; matchEnded = false; goalPause = 0; endingPause = 0; lastBeepSec = 99; slideLockCd = 0; postFlash = null; lastTouch = null; lastPasser = null; lastHudKey = ""; updateHud(); }
   const f = fieldRect(); ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 }, fromShot: false }; players = [];
@@ -972,7 +972,12 @@ function onGoalScored(team) {
   if (lastTouch && lastTouch.team === team) { lastTouch.stats.goals++; if (lastPasser && lastPasser !== lastTouch && lastPasser.team === team) { lastPasser.stats.assists++; if (team === "blue") matchStats.blueAssists++; else matchStats.redAssists++; } }
   updateHud(); sfx("goal"); running = false; const el = document.getElementById("countdown"); el.textContent = team === "blue" ? "GOL AZUL!" : "GOL VERMELHO!"; el.classList.remove("hidden");
 }
-function triggerSlide(p) { if (ball.owner === p || p.postShotSlideCd > 0) return; p.slideDelay = p.spec.id === "leo" ? 18 : 12; p.slideHitDone = false; }
+function triggerSlide(p) {
+  if (ball.owner === p || p.postShotSlideCd > 0) return;
+  p.slideAngle = p.aimAngle;
+  p.slideDelay = p.spec.id === "leo" ? 18 : 12;
+  p.slideHitDone = false;
+}
 function releaseKick(p, forceLob, botTarget) {
   const isStanding = Math.hypot(p.vx, p.vy) < 0.35, isLob = Boolean(forceLob || (p.spec.canLobStanding && isStanding)), rating = isLob ? p.spec.lob : p.spec.kick;
   let ang = p.forcedShotAngle !== null ? p.forcedShotAngle : p.aimAngle; p.forcedShotAngle = null;
@@ -1049,7 +1054,7 @@ function step() {
       const ang = Math.atan2(ty-p.y, tx-p.x); vxIn = Math.cos(ang)*0.84; vyIn = Math.sin(ang)*0.84; p.aimAngle = ang; p.dirX = Math.cos(ang); p.dirY = Math.sin(ang);
       if (ball.owner === p && p.botDecisionCd === 0) { p.botDecisionCd = 24; const mates = players.filter(o => o.team===p.team && !o.isUser); if (distGoal < 340) releaseKick(p, false, { x: (Math.random()-0.5)*f.goal*0.7, y: atkGoalY }); else if (Math.random() < 0.14) releaseKick(p, false, { x: p.x < 0 ? f.x + 12 : f.x + f.w - 12, y: p.y + (atkGoalY - p.y)*0.35 }); else { const freeMate = mates[Math.floor(Math.random()*mates.length)]; releaseKick(p, false, freeMate && Math.abs(atkGoalY - freeMate.y) < Math.abs(atkGoalY - p.y) ? freeMate : { x: 0, y: atkGoalY }); } }
     }
-    if (p.slideDelay === 1) { const distFrames = Math.round((15 + (p.spec.slideDist - 60) * 0.25) * p.spec.slideDistMult); p.slideMax = distFrames; p.slideTimer = distFrames; p.slideCd = Math.max(76, Math.round((96 - (p.spec.slideDist - 60) * 0.45) * 1.55)); const slideSpd = (5.2 + (p.spec.slideDist - 60) * 0.06) * PACE * p.spec.slideSpdMult; p.vx = p.dirX * slideSpd; p.vy = p.dirY * slideSpd; }
+    if (p.slideDelay === 1) { const distFrames = Math.round((15 + (p.spec.slideDist - 60) * 0.25) * p.spec.slideDistMult); p.slideMax = distFrames; p.slideTimer = distFrames; p.slideCd = Math.max(76, Math.round((96 - (p.spec.slideDist - 60) * 0.45) * 1.55)); const slideSpd = (5.2 + (p.spec.slideDist - 60) * 0.06) * PACE * p.spec.slideSpdMult; p.vx = Math.cos(p.slideAngle) * slideSpd; p.vy = Math.sin(p.slideAngle) * slideSpd; }
     if (p.slideTimer === 1) { p.recoverMax = Math.max(38, Math.round((p.spec.getUpSec + 0.15) * 60 * 1.35)); p.recoverTimer = p.recoverMax; }
     const locked = p.slideTimer>0 || p.recoverTimer>0 || p.downedTimer>0 || p.slideDelay>0, speed = spdFromRating(ball.owner===p ? p.spec.spdBall : p.spec.spdFree, ball.owner===p);
     if (!locked) { p.vx = p.vx*0.8 + vxIn*speed*0.28; p.vy = p.vy*0.8 + vyIn*speed*0.28; } else if (p.slideTimer === 0) { p.vx *= 0.85; p.vy *= 0.85; }
@@ -1057,14 +1062,14 @@ function step() {
     const speedMag = Math.hypot(p.vx, p.vy);
     p.stride += speedMag * 0.16;
     if (!ball.owner && p.touchLock===0 && p.downedTimer===0 && ball.z<22 && Math.hypot(ball.x-p.x,ball.y-p.y)<r + ball.r * 0.55) {
-      if (p.slideTimer > 0) { const sweet = 1 + (Math.random() < 0.35 ? 0.2 : 0), pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * SHOT_BOOST * sweet); ball.vx = p.dirX * pwr; ball.vy = p.dirY * pwr; ball.vz = p.spec.slideLob ? 11.4 : 2.4; ball.curve = 0; ball.shotPower = pwr; ball.shotOrigin = { x: p.x, y: p.y }; ball.fromShot = true; ball.lowBounces = 0; p.postShotSlideCd = 30; lastTouch = p; p.touchLock = 18; sfx("kick"); }
+      if (p.slideTimer > 0) { const sweet = 1 + (Math.random() < 0.35 ? 0.2 : 0), pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * SHOT_BOOST * sweet); ball.vx = Math.cos(p.slideAngle) * pwr; ball.vy = Math.sin(p.slideAngle) * pwr; ball.vz = p.spec.slideLob ? 11.4 : 2.4; ball.curve = 0; ball.shotPower = pwr; ball.shotOrigin = { x: p.x, y: p.y }; ball.fromShot = true; ball.lowBounces = 0; p.postShotSlideCd = 30; lastTouch = p; p.touchLock = 18; sfx("kick"); }
       else { if (ball.fromShot && lastTouch && lastTouch.team !== p.team) { p.stats.intercepts++; if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++; if (isInOwnBox(p, f)) { p.stats.saves++; if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++; } } ball.owner = p; ball.curve = 0; ball.fromShot = false; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch"); }
     }
     if (ball.owner === p) { const side = Math.sin(p.stride)*3.2; ball.x = p.x + p.dirX*(r*0.72) - p.dirY*side; ball.y = p.y + p.dirY*(r*0.72) + p.dirX*side; ball.vx = p.vx; ball.vy = p.vy; ball.spin += Math.hypot(p.vx, p.vy) * 0.014; const gL = -f.goal/2, gR = f.goal/2; if (ball.x > gL && ball.x < gR && ball.z <= 26) { if (ball.y <= f.y + 4) { ball.owner = null; onGoalScored("blue"); return; } if (ball.y >= f.y + f.h - 4) { ball.owner = null; onGoalScored("red"); return; } } }
   }
   for (let i=0; i<players.length; i++) for (let j=i+1; j<players.length; j++) {
     const a=players[i], b=players[j], ra=playerRadius(a.spec), rb=playerRadius(b.spec), dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy)||0.001, minD=ra+rb+12;
-    if (d<minD) { const nx=dx/d, ny=dy/d, push=Math.min(2.8,(minD-d)*0.35); a.x-=nx*push; a.y-=ny*push; b.x+=nx*push; b.y+=ny*push; const aSlide = a.slideTimer>0 && !a.slideHitDone && a.team!==b.team && b.downedTimer===0 && slideLockCd===0, bSlide = b.slideTimer>0 && !b.slideHitDone && b.team!==a.team && a.downedTimer===0 && slideLockCd===0; if (aSlide || bSlide) { const tackler = aSlide ? a : b, victim = aSlide ? b : a; tackler.slideHitDone = true; slideLockCd = 30; if (ball.owner === victim) { ball.owner = null; victim.touchLock = 20; tackler.stats.steals++; if (tackler.team === "blue") matchStats.blueSteals++; else matchStats.redSteals++; } if (victim.acquireAge < 12 && ball.owner === null) { ball.vx = tackler.dirX * 4.8 * tackler.spec.slidePowerMult; ball.vy = tackler.dirY * 4.8 * tackler.spec.slidePowerMult; ball.vz = tackler.spec.slideLob ? 10.2 : 2.2; } else { const sec = Math.max(2.5, Math.min(10, Number((Math.max(0.5, tackler.spec.slideDmg / 82) * Math.max(0.35, (112 - victim.spec.resist) / 38) * 2.6).toFixed(1)))); victim.downedMax = Math.round(sec * 60); victim.downedTimer = victim.downedMax; ball.vx = tackler.dirX * 5.2 * tackler.spec.slidePowerMult; ball.vy = tackler.dirY * 5.2 * tackler.spec.slidePowerMult; ball.vz = 2.0; } sfx("touch"); } }
+    if (d<minD) { const nx=dx/d, ny=dy/d, push=Math.min(2.8,(minD-d)*0.35); a.x-=nx*push; a.y-=ny*push; b.x+=nx*push; b.y+=ny*push; const aSlide = a.slideTimer>0 && !a.slideHitDone && a.team!==b.team && b.downedTimer===0 && slideLockCd===0, bSlide = b.slideTimer>0 && !b.slideHitDone && b.team!==a.team && a.downedTimer===0 && slideLockCd===0; if (aSlide || bSlide) { const tackler = aSlide ? a : b, victim = aSlide ? b : a; tackler.slideHitDone = true; slideLockCd = 30; if (ball.owner === victim) { ball.owner = null; victim.touchLock = 20; tackler.stats.steals++; if (tackler.team === "blue") matchStats.blueSteals++; else matchStats.redSteals++; } if (victim.acquireAge < 12 && ball.owner === null) { ball.vx = Math.cos(tackler.slideAngle) * 4.8 * tackler.spec.slidePowerMult; ball.vy = Math.sin(tackler.slideAngle) * 4.8 * tackler.spec.slidePowerMult; ball.vz = tackler.spec.slideLob ? 10.2 : 2.2; } else { const sec = Math.max(2.5, Math.min(10, Number((Math.max(0.5, tackler.spec.slideDmg / 82) * Math.max(0.35, (112 - victim.spec.resist) / 38) * 2.6).toFixed(1)))); victim.downedMax = Math.round(sec * 60); victim.downedTimer = victim.downedMax; ball.vx = Math.cos(tackler.slideAngle) * 5.2 * tackler.spec.slidePowerMult; ball.vy = Math.sin(tackler.slideAngle) * 5.2 * tackler.spec.slidePowerMult; ball.vz = 2.0; } sfx("touch"); } }
   }
   if (!ball.owner) {
     const spd = Math.hypot(ball.vx, ball.vy); if (spd > SHOT_MAX) { ball.vx = ball.vx/spd*SHOT_MAX; ball.vy = ball.vy/spd*SHOT_MAX; }
@@ -1184,11 +1189,18 @@ function draw() {
     const items = [...players.map(p=>({k:"p",y:p.y,o:p})), {k:"b",y:ball.y,o:ball}].sort((a,b)=>a.y-b.y);
     for (const it of items) {
       if (it.k === "p") {
-        const p=it.o, pt=project25D(p.x,p.y,0), s=pt.scale*(p.spec.size/94), shirt = p.team==="blue" ? p.spec.shirtBlue : p.spec.shirtRed, tagColor = p.team==="blue" ? "#38bdf8" : "#f87171", oct = octantFromAngle(p.aimAngle);
+        const p=it.o, pt=project25D(p.x,p.y,0), s=pt.scale*(p.spec.size/94), shirt = p.team==="blue" ? p.spec.shirtBlue : p.spec.shirtRed, tagColor = p.team==="blue" ? "#38bdf8" : "#f87171", oct = octantFromAngle(p.aimAngle), slideOct = octantFromAngle(p.slideAngle);
         ctx.beginPath(); ctx.ellipse(pt.x,pt.y+3*s,17*s,8.5*s,0,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill();
         if (p.isUser) { ctx.strokeStyle="#facc15"; ctx.lineWidth=2.6; ctx.stroke(); }
-        if (p.downedTimer > 0) { const secLeft = Math.max(1, Math.ceil(p.downedTimer / 60)), lift = (p.downedTimer <= 60 ? 1 - (p.downedTimer / 60) : 0) * 9 * s; ctx.fillStyle=shirt; ctx.fillRect(pt.x-13.5*s,pt.y-(8+lift)*s,27*s,11*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-17*s,pt.y-(3+lift)*s,6.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x-17*s, pt.y-(3+lift)*s, s, oct, true); ctx.font=`900 ${Math.max(11,13*s)}px system-ui`; ctx.textAlign="center"; ctx.lineWidth=3.2; ctx.strokeStyle="rgba(5,10,18,0.95)"; ctx.strokeText(String(secLeft), pt.x, pt.y-24*s); ctx.fillStyle="#facc15"; ctx.fillText(String(secLeft), pt.x, pt.y-24*s); }
-        else if (p.slideTimer > 0) { ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.aimAngle); ctx.fillStyle="#0f172a"; ctx.fillRect(-13*s,-8.5*s,24*s,5.5*s); ctx.fillRect(-13*s,3*s,24*s,5.5*s); ctx.fillStyle=shirt; ctx.fillRect(-15*s,-6*s,14*s,12*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-20*s,0,7*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, -20*s, 0, s, oct, true); ctx.restore(); }
+        if (p.downedTimer > 0) { const secLeft = Math.max(1, Math.ceil(p.downedTimer / 60)), lift = (p.downedTimer <= 60 ? 1 - (p.downedTimer / 60) : 0) * 9 * s; ctx.fillStyle=shirt; ctx.fillRect(pt.x-13.5*s,pt.y-(8+lift)*s,27*s,11*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x-17*s,pt.y-(3+lift)*s,6.8*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x-17*s, pt.y-(3+lift)*s, s, slideOct, true); ctx.font=`900 ${Math.max(11,13*s)}px system-ui`; ctx.textAlign="center"; ctx.lineWidth=3.2; ctx.strokeStyle="rgba(5,10,18,0.95)"; ctx.strokeText(String(secLeft), pt.x, pt.y-24*s); ctx.fillStyle="#facc15"; ctx.fillText(String(secLeft), pt.x, pt.y-24*s); }
+        else if (p.slideTimer > 0) {
+          ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.slideAngle);
+          ctx.fillStyle="#0f172a"; ctx.fillRect(-13*s,-8.5*s,24*s,5.5*s); ctx.fillRect(-13*s,3*s,24*s,5.5*s);
+          ctx.fillStyle=shirt; ctx.fillRect(-15*s,-6*s,14*s,12*s);
+          ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-20*s,0,7*s,0,Math.PI*2); ctx.fill();
+          ctx.save(); ctx.translate(-20*s,0); ctx.rotate(-p.slideAngle); drawHair8(ctx, p.spec, 0, 0, s, slideOct, false); ctx.restore();
+          ctx.restore();
+        }
         else if (p.recoverTimer > 0) { const t = 1 - (p.recoverTimer / Math.max(1, p.recoverMax)), legLen = (8 + t * 2) * s, lift = t * 10 * s; ctx.strokeStyle="#0f172a"; ctx.lineWidth=5.5*s; ctx.beginPath(); ctx.moveTo(pt.x-4.5*s, pt.y-legLen-lift*0.4); ctx.lineTo(pt.x-9*s, pt.y+1.5*s); ctx.moveTo(pt.x+4.5*s, pt.y-legLen-lift*0.5); ctx.lineTo(pt.x+4.5*s, pt.y+1.5*s); ctx.stroke(); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s, pt.y-(16+lift)*s, 18.4*s, 14*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x, pt.y-(23+lift)*s, 7.6*s, 0, Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-(23+lift)*s, s, oct, false); }
         else {
           const crouch = p.slideDelay > 0 ? 5*s : 0, swing = Math.sin(p.stride)*4.2*s;
