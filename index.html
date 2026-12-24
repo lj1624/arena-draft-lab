@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • V2.9 (2.5D)</title>
+  <title>Arena Draft • V2.10 (2.5D)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -15,7 +15,7 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden; }
-    button, select, input, .hub-tile, .mode-card, .room-pill, .char-card, .sidebar-toggle-head, .pill-btn { cursor: pointer; }
+    button, select, input, textarea, .hub-tile, .mode-card, .room-pill, .char-card, .sidebar-toggle-head, .pill-btn { cursor: pointer; }
     button:disabled { cursor: not-allowed; opacity: 0.55; }
     .screen { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
     .hidden { display: none !important; }
@@ -127,12 +127,11 @@
     .room-pill.active { border-color: var(--accent-2); color: var(--accent-2); }
     .cond-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.88rem; }
     .cond-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-    select, button, input[type="range"], input[type="text"], input[type="email"] { background: var(--panel-2); color: var(--text); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; }
+    select, button, input[type="range"], input[type="text"], input[type="email"], textarea { background: var(--panel-2); color: var(--text); border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; }
     button { font-weight: 800; }
     button.primary { background: var(--accent); color: #052e16; border-color: var(--accent); }
     button.secondary { background: rgba(56,189,248,0.16); color: var(--accent-2); border-color: var(--accent-2); }
     button.discord-btn { background: #5865F2; color: #fff; border-color: #5865F2; display: inline-flex; align-items: center; gap: 8px; }
-    button.google-btn { background: #ffffff; color: #1f2937; border: 1.5px solid #dadce0; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; }
     button.active-tab { background: var(--accent); color: #052e16; border-color: var(--accent); }
     .chars { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; margin-top: 10px; }
     .char-card { background: var(--panel-2); border: 2px solid var(--border); border-radius: 14px; padding: 12px; text-align: left; color: var(--text); }
@@ -180,7 +179,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">V2.9 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">V2.10 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -206,10 +205,10 @@
     </div>
   </div>
 
-  <!-- HOME V2.9 -->
+  <!-- HOME V2.10 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.9</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">V2.10</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -246,7 +245,7 @@
       </div>
     </div>
 
-    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.9 BETA</div>
+    <div class="home-footer">© 2027 ARENA DRAFT • TODOS OS DIREITOS RESERVADOS • V2.10 BETA</div>
   </div>
 
   <!-- MODAL INFORMATIVO -->
@@ -257,34 +256,38 @@
     </div>
   </div>
 
-  <!-- FLUXO ÚNICO DE LOGIN -->
+  <!-- LOGIN SIMPLES + RECUPERAÇÃO PORTÁTIL (SEM GOOGLE) -->
   <div class="summary-overlay hidden" id="loginModal">
     <div class="summary-card">
       <div class="row" style="justify-content:space-between;">
-        <strong>Fazer login</strong>
+        <strong>Login &amp; Recuperação</strong>
         <button id="closeLoginModalBtn">Fechar</button>
       </div>
       <div id="loginStepAccount" class="history-list" style="margin-top:0;">
         <input id="loginNickInput" type="text" placeholder="Nome de jogador (mín. 3 letras)" maxlength="18" />
-        <input id="loginEmailInput" type="email" placeholder="E-mail da conta" />
+        <input id="loginEmailInput" type="email" placeholder="E-mail de referência (para lembrete/código)" />
         <div class="row">
-          <button class="primary" id="loginContinueBtn">Continuar</button>
-          <button class="google-btn" id="loginGoogleBtn">Continuar com Google</button>
+          <button class="primary" id="loginContinueBtn">Entrar / Gerar Código</button>
+          <button class="secondary" id="openRestoreBoxBtn">Restaurar por código</button>
         </div>
       </div>
       <div id="loginStepVerify" class="hidden history-list" style="margin-top:0;">
         <div class="note" id="loginVerifyHint" style="margin-top:0;color:var(--text);"></div>
-        <input id="loginCodeInput" type="text" placeholder="Código de confirmação (6 dígitos)" maxlength="6" />
-        <label class="sidebar-toggle-row">
-          <span>Vincular biometria deste dispositivo após entrar</span>
-          <input type="checkbox" id="loginBioCheckbox" checked />
-        </label>
+        <textarea id="recoveryCodeBox" rows="3" readonly></textarea>
         <div class="row">
-          <button class="primary" id="loginConfirmBtn">Concluir login</button>
+          <button id="copyRecoveryBtn">Copiar código</button>
+          <button class="primary" id="loginConfirmBtn">Concluir e manter logado</button>
           <button id="loginBackStepBtn">Voltar</button>
         </div>
       </div>
-      <div class="note" id="loginModalStatus">Contas Guest não acessam Competitivo, Ranking nem envio de mensagens.</div>
+      <div id="loginStepRestore" class="hidden history-list" style="margin-top:0;">
+        <textarea id="restoreInputBox" rows="3" placeholder="Cole aqui o código de recuperação salvo..."></textarea>
+        <div class="row">
+          <button class="primary" id="applyRestoreBtn">Restaurar progresso</button>
+          <button id="cancelRestoreBtn">Voltar</button>
+        </div>
+      </div>
+      <div class="note" id="loginModalStatus">Sem servidor próprio, o código portátil restaura Elo, histórico e equipe em outro aparelho.</div>
     </div>
   </div>
 
@@ -471,10 +474,10 @@
       </div>
     </div>
     <div class="card">
-      <strong>Conta &amp; Backup Local</strong>
+      <strong>Conta &amp; Recuperação Portátil</strong>
       <div class="row" style="margin-top:8px;">
         <button class="primary" id="cfgLoginBtn">Fazer login</button>
-        <button id="exportBackupBtn">Exportar backup</button>
+        <button id="exportBackupBtn">Baixar JSON</button>
         <span class="note" id="accountStatus" style="margin:0;">Faça login para acessar mais recursos do jogo.</span>
       </div>
     </div>
@@ -496,7 +499,6 @@
 
 <script>
 const PACE = 0.70 * 0.85, SHOT_MAX = 40, SLIDE_KICK_MAX = 48, SHOT_BOOST = 1.10;
-const GOOGLE_CLIENT_ID = "";
 const ROSTER = [
   { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0, leftFooted: false },
   { id: "bruno", name: "Bruno", hairStyle: "long", hair: "#334155", shirtBlue: "#1d4ed8", shirtRed: "#dc2626", size: 99, spdFree: 84, spdBall: 76, rot: 80, kick: 88, lob: 92, slideDist: 96, slideStart: 82, getUpSec: 0.48, slideDmg: 92, resist: 90, slideKick: 93, slidePowerMult: 1.20, slideSpdMult: 0.46, slideDistMult: 2.30, slideDelayMult: 1.0, canLobStanding: true, slideLob: false, curveDir: 0, leftFooted: false },
@@ -510,11 +512,11 @@ let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", reg
 let charReturnScreen = "play", isSpectator = false, trainWithBots = false, showTelemetry = false;
 let eloByRegion = { SA: 1200, EU: 1200, NA: 1200 };
 let cfg = { camMode: "ball", zoom: 1.25, vol: 0.7, joy: "normal", notifDm: true, theme: "dark" };
-let pendingSummaryAction = null, autoRestartInterval = null, queueSearching = false, queueTimer = null, pendingCode = "";
+let pendingSummaryAction = null, autoRestartInterval = null, queueSearching = false, queueTimer = null, draftProfile = null;
 
 const PROFILE_KEY = "arena_draft_profile_v2", STATS_KEY = "arena_draft_team_stats_v1", HISTORY_KEY = "arena_draft_history_v1", CHAT_KEY = "arena_draft_chat_v1", TEAM_KEY = "arena_draft_team_v1";
 const guestCode = "Guest-" + String(Math.floor(10000 + Math.random() * 90000));
-let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || { loggedIn: false, guestId: guestCode, nick: guestCode, email: "", verified: false, bioEnabled: false };
+let profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || { loggedIn: false, guestId: guestCode, nick: guestCode, email: "", verified: false };
 let teamTable = JSON.parse(localStorage.getItem(STATS_KEY) || "null") || [
   { name: "Sul-Atlético", j: 8, v: 5, e: 1, d: 2, gp: 16, gc: 10, cs: 3, pts: 16 },
   { name: "Istambul SC", j: 8, v: 4, e: 2, d: 2, gp: 13, gc: 9, cs: 4, pts: 14 },
@@ -531,6 +533,15 @@ function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(
 function saveTeamRoster() { try { if (teamRoster) localStorage.setItem(TEAM_KEY, JSON.stringify(teamRoster)); else localStorage.removeItem(TEAM_KEY); } catch {} }
 function pushHistory(entry) { matchHistory = [entry, ...matchHistory].slice(0, 25); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(matchHistory)); } catch {} }
 function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMessages.slice(-60))); } catch {} }
+
+function encodeRecoveryCode(p) {
+  const payload = JSON.stringify({ p, eloByRegion, matchHistory, teamRoster });
+  return btoa(unescape(encodeURIComponent(payload)));
+}
+function decodeRecoveryCode(code) {
+  const raw = decodeURIComponent(escape(atob(code.trim())));
+  return JSON.parse(raw);
+}
 
 let actx = null;
 function sfx(kind) {
@@ -595,10 +606,16 @@ function openInfoModal(title, bodyHtml) {
 }
 document.getElementById("closeInfoModalBtn").onclick = () => { const m = document.getElementById("infoModal"); m.classList.remove("open"); m.classList.add("hidden"); };
 
+function showLoginStep(step) {
+  document.getElementById("loginStepAccount").classList.toggle("hidden", step !== "account");
+  document.getElementById("loginStepVerify").classList.toggle("hidden", step !== "verify");
+  document.getElementById("loginStepRestore").classList.toggle("hidden", step !== "restore");
+}
 function openLoginModal() {
-  document.getElementById("loginStepAccount").classList.remove("hidden"); document.getElementById("loginStepVerify").classList.add("hidden");
-  document.getElementById("loginNickInput").value = profile.loggedIn ? profile.nick : ""; document.getElementById("loginEmailInput").value = profile.email || "";
-  document.getElementById("loginModalStatus").textContent = profile.loggedIn ? `Conectado como ${profile.nick}.` : "Informe nome e e-mail para avançar.";
+  showLoginStep("account");
+  document.getElementById("loginNickInput").value = profile.loggedIn ? profile.nick : "";
+  document.getElementById("loginEmailInput").value = profile.email || "";
+  document.getElementById("loginModalStatus").textContent = profile.loggedIn ? `Conectado como ${profile.nick}.` : "Sem servidor próprio, o código portátil restaura Elo, histórico e equipe em outro aparelho.";
   const m = document.getElementById("loginModal"); m.classList.remove("hidden"); m.classList.add("open");
 }
 function closeLoginModal() { const m = document.getElementById("loginModal"); m.classList.remove("open"); m.classList.add("hidden"); }
@@ -611,7 +628,7 @@ document.getElementById("exportBackupBtn").onclick = () => {
 document.getElementById("sidebarLoginBtn").onclick = () => {
   if (profile.loggedIn) {
     const id = profile.guestId || guestCode;
-    profile = { loggedIn: false, guestId: id, nick: id, email: "", verified: false, bioEnabled: false };
+    profile = { loggedIn: false, guestId: id, nick: id, email: "", verified: false };
     saveProfile(); syncProfileUI();
     if (mode === "Competitivo") { mode = "Sala Aberta"; document.querySelectorAll("#modeGrid .mode-card").forEach(b => b.classList.toggle("active", b.dataset.mode === mode)); syncModeCondUI(); }
     return;
@@ -627,25 +644,39 @@ document.getElementById("loginContinueBtn").onclick = () => {
   const nick = (document.getElementById("loginNickInput").value || "").trim().slice(0, 18);
   const email = (document.getElementById("loginEmailInput").value || "").trim();
   if (nick.length < 3 || !email.includes("@")) { document.getElementById("loginModalStatus").textContent = "Preencha nome (mín. 3 letras) e um e-mail válido."; return; }
-  pendingCode = String(Math.floor(100000 + Math.random() * 900000));
-  document.getElementById("loginVerifyHint").textContent = `Enviamos um código para ${email} (teste: ${pendingCode}).`;
-  document.getElementById("loginCodeInput").value = pendingCode;
-  document.getElementById("loginStepAccount").classList.add("hidden"); document.getElementById("loginStepVerify").classList.remove("hidden");
+  draftProfile = { loggedIn: true, guestId: profile.guestId || guestCode, nick, email, verified: true };
+  document.getElementById("recoveryCodeBox").value = encodeRecoveryCode(draftProfile);
+  document.getElementById("loginVerifyHint").textContent = `Código portátil gerado para ${nick} (${email}). Guarde se trocar de celular:`;
+  showLoginStep("verify");
 };
-document.getElementById("loginGoogleBtn").onclick = () => {
-  document.getElementById("loginModalStatus").textContent = GOOGLE_CLIENT_ID ? "Iniciando autenticação Google..." : "Configure o GOOGLE_CLIENT_ID para OAuth real; por enquanto use nome + e-mail ou exporte backup local.";
+document.getElementById("copyRecoveryBtn").onclick = async () => {
+  const txt = document.getElementById("recoveryCodeBox").value;
+  try { await navigator.clipboard?.writeText(txt); document.getElementById("loginModalStatus").textContent = "Código copiado."; } catch {}
 };
-document.getElementById("loginBackStepBtn").onclick = () => { document.getElementById("loginStepVerify").classList.add("hidden"); document.getElementById("loginStepAccount").classList.remove("hidden"); };
+document.getElementById("loginBackStepBtn").onclick = () => showLoginStep("account");
 document.getElementById("loginConfirmBtn").onclick = () => {
-  const code = (document.getElementById("loginCodeInput").value || "").trim();
-  if (code.length < 4) { document.getElementById("loginModalStatus").textContent = "Digite o código de confirmação."; return; }
-  profile = { loggedIn: true, guestId: profile.guestId || guestCode, nick: (document.getElementById("loginNickInput").value || "").trim().slice(0, 18), email: (document.getElementById("loginEmailInput").value || "").trim(), verified: true, bioEnabled: document.getElementById("loginBioCheckbox").checked };
+  if (!draftProfile) return;
+  profile = draftProfile; draftProfile = null;
   saveProfile(); syncProfileUI(); renderStats(); closeLoginModal();
+};
+document.getElementById("openRestoreBoxBtn").onclick = () => { document.getElementById("restoreInputBox").value = ""; showLoginStep("restore"); };
+document.getElementById("cancelRestoreBtn").onclick = () => showLoginStep("account");
+document.getElementById("applyRestoreBtn").onclick = () => {
+  try {
+    const data = decodeRecoveryCode(document.getElementById("restoreInputBox").value);
+    if (!data?.p?.nick) throw new Error("inválido");
+    profile = { ...data.p, loggedIn: true, verified: true };
+    if (data.eloByRegion) eloByRegion = { ...eloByRegion, ...data.eloByRegion };
+    if (Array.isArray(data.matchHistory)) matchHistory = data.matchHistory.slice(0, 25);
+    if (data.teamRoster !== undefined) teamRoster = data.teamRoster;
+    saveProfile(); saveTeamRoster(); updateEloPill(); syncProfileUI(); renderStats(); renderHistory();
+    closeLoginModal();
+  } catch { document.getElementById("loginModalStatus").textContent = "Código inválido. Cole o código exato gerado anteriormente."; }
 };
 
 document.getElementById("toggleThemeBtn").onclick = () => { cfg.theme = cfg.theme === "dark" ? "light" : "dark"; document.body.classList.toggle("light-theme", cfg.theme === "light"); document.getElementById("toggleThemeBtn").textContent = `Tema: ${cfg.theme === "light" ? "Claro" : "Escuro"}`; };
 document.getElementById("sidebarNotifToggle").onchange = e => { cfg.notifDm = e.target.checked; if (cfg.notifDm && "Notification" in window && Notification.permission === "default") Notification.requestPermission?.().catch(()=>{}); };
-document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Beta gratuito do Arena Draft. Dados locais ficam no navegador; use Exportar backup em Configurações para salvar fora do aparelho.");
+document.getElementById("termsBtn").onclick = () => openInfoModal("Termos de Uso", "Beta gratuito do Arena Draft. Sem servidor próprio, use o código portátil ou Baixar JSON em Configurações para restaurar em outro aparelho.");
 document.getElementById("bugsBtn").onclick = () => openInfoModal("Sugestões e Bugs", "Relate bugs pelo chat da Comunidade (contas logadas) ou no Discord oficial.");
 
 function syncProfileUI() {
@@ -655,7 +686,7 @@ function syncProfileUI() {
   document.getElementById("sidebarLoginBtn").textContent = profile.loggedIn ? "Sair / Logoff" : "Fazer login";
   document.getElementById("sidebarRenameBtn").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("sidebarNotifWrap").classList.toggle("hidden", !profile.loggedIn);
-  document.getElementById("cfgLoginBtn").textContent = profile.loggedIn ? "Trocar conta" : "Fazer login";
+  document.getElementById("cfgLoginBtn").textContent = profile.loggedIn ? "Trocar / Código" : "Fazer login";
   document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
   document.getElementById("sendDmBtn").disabled = !profile.loggedIn;
   document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como "${profile.nick}".` : "Faça login para acessar mais recursos do jogo.";
@@ -688,7 +719,7 @@ function playVignette(subtitle, ms, after, winnerTeam = null) {
   el.classList.add("show");
   setTimeout(() => { after?.(); el.classList.remove("show"); lineupEl.classList.add("hidden"); }, ms);
 }
-window.addEventListener("load", () => playVignette("V2.9 BETA • 2.5D", 1000));
+window.addEventListener("load", () => playVignette("V2.10 BETA • 2.5D", 1000));
 
 function syncModeCondUI() {
   const isComp = mode === "Competitivo", isOpen = mode === "Sala Aberta", isTrain = mode === "Treino";
@@ -761,7 +792,7 @@ document.getElementById("sendDmBtn").onclick = () => { if (!profile.loggedIn) { 
 document.getElementById("rankTeamsTabBtn").onclick = () => { document.getElementById("rankTeamsTabBtn").classList.add("active-tab"); document.getElementById("rankPlayersTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.remove("hidden"); document.getElementById("playersTableWrap").classList.add("hidden"); renderStats(); };
 document.getElementById("rankPlayersTabBtn").onclick = () => { document.getElementById("rankPlayersTabBtn").classList.add("active-tab"); document.getElementById("rankTeamsTabBtn").classList.remove("active-tab"); document.getElementById("teamsTableWrap").classList.add("hidden"); document.getElementById("playersTableWrap").classList.remove("hidden"); renderStats(); };
 document.querySelectorAll("[data-stat]").forEach(btn => { btn.onclick = () => { document.querySelectorAll("[data-stat]").forEach(b => b.classList.remove("active-tab")); btn.classList.add("active-tab"); statTab = btn.dataset.stat; renderStats(); }; });
-document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_9.json"; a.click(); };
+document.getElementById("exportStatsBtn").onclick = () => { const blob = new Blob([JSON.stringify({ region, tzLabel, profile, teamTable, matchHistory, teamRoster }, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "arena-draft-v2_10.json"; a.click(); };
 document.getElementById("clearHistoryBtn").onclick = () => { matchHistory = []; localStorage.removeItem(HISTORY_KEY); renderHistory(); };
 function renderStats() {
   const key = statTab === "gf" ? "gp" : statTab === "cs" ? "cs" : "pts", rows = [...teamTable].sort((a,b) => b[key] - a[key] || (b.gp - b.gc) - (a.gp - a.gc));
@@ -779,12 +810,14 @@ function renderHistory() {
 function updateEloPill() { document.getElementById("eloPill").textContent = `Elo ${region}: ${eloByRegion[region]}`; }
 
 function portraitSvg(spec) {
-  let hair = `<circle cx="20" cy="18" r="9.5" fill="${spec.hair}"/>`;
-  if (spec.hairStyle === "long") hair = `<circle cx="20" cy="18" r="10.8" fill="${spec.hair}"/><rect x="10" y="18" width="4" height="12" rx="2" fill="${spec.hair}"/><rect x="26" y="18" width="4" height="12" rx="2" fill="${spec.hair}"/>`;
-  if (spec.hairStyle === "punk") hair = `<circle cx="20" cy="18" r="9.5" fill="${spec.hair}"/><polygon points="15,12 20,4 25,12" fill="${spec.hair}"/>`;
+  const hideEyes = spec.hairStyle === "long";
+  let hair = `<circle cx="20" cy="18" r="9.4" fill="${spec.hair}"/>`;
+  if (spec.hairStyle === "long") hair = `<circle cx="20" cy="18" r="10.4" fill="${spec.hair}"/><rect x="10" y="18" width="4" height="12" rx="2" fill="${spec.hair}"/><rect x="26" y="18" width="4" height="12" rx="2" fill="${spec.hair}"/><path d="M11 19 Q20 26 29 19 L29 13 L11 13 Z" fill="${spec.hair}"/>`;
+  if (spec.hairStyle === "punk") hair = `<circle cx="20" cy="18" r="9.4" fill="${spec.hair}"/><polygon points="15,12 20,4 25,12" fill="${spec.hair}"/>`;
   const stache = spec.hairStyle === "stache" ? `<rect x="15" y="23" width="10" height="2.6" rx="1.2" fill="${spec.hair}"/>` : "";
   const band = spec.hairStyle === "ninja" ? `<rect x="10" y="15" width="20" height="3.5" fill="#0f172a"/>` : "";
-  return `<svg width="40" height="40" viewBox="0 0 40 40" style="border-radius:10px;background:#071322;border:1px solid #27486e;flex-shrink:0;"><rect x="8" y="29" width="24" height="11" rx="5" fill="${spec.shirtBlue}"/>${hair}<circle cx="20" cy="20" r="8.2" fill="#fde68a"/><circle cx="17.2" cy="19.5" r="1.2" fill="#0f172a"/><circle cx="22.8" cy="19.5" r="1.2" fill="#0f172a"/>${stache}${band}</svg>`;
+  const eyes = hideEyes ? "" : `<circle cx="17.2" cy="20" r="1.2" fill="#0f172a"/><circle cx="22.8" cy="20" r="1.2" fill="#0f172a"/>`;
+  return `<svg width="40" height="40" viewBox="0 0 40 40" style="border-radius:10px;background:#071322;border:1px solid #27486e;flex-shrink:0;"><rect x="8" y="29" width="24" height="11" rx="5" fill="${spec.shirtBlue}"/><circle cx="20" cy="20" r="8.2" fill="#fde68a"/>${eyes}${stache}${hair}${band}</svg>`;
 }
 function renderChars() {
   const el = document.getElementById("charGrid");
@@ -951,9 +984,8 @@ function releaseKick(p, forceLob, botTarget) {
 function bounceOffPost(postX, postY, f) {
   const dx = ball.x - postX, dy = ball.y - postY, dist = Math.hypot(dx, dy) || 1, nx = dx / dist, ny = dy / dist;
   const spd = Math.hypot(ball.vx, ball.vy);
-  // Reflexão real sem ganho de velocidade: projeta sobre a normal e aplica leve variação
   const dot = ball.vx * nx + ball.vy * ny;
-  let rvx = ball.vx - 2 * dot * nx, rvy = ball.vy - 2 * dot * ny;
+  const rvx = ball.vx - 2 * dot * nx, rvy = ball.vy - 2 * dot * ny;
   const goalBias = (postX < 0 ? 0.16 : -0.16) * (Math.random() * 0.6 + 0.4);
   const ang = Math.atan2(rvy, rvx) + goalBias + (Math.random() - 0.5) * 0.14;
   const outSpd = Math.max(0.8, spd * 0.72);
@@ -1000,7 +1032,7 @@ function step() {
       if (p.slideDelay === 0 && p.slideTimer === 0) {
         if (input.actionHeld && input.actionAim !== null) { p.aimAngle = input.actionAim; p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle); }
         else if (mag > 0.05) {
-          const targetAng = Math.atan2(vyIn, vxIn), turnRate = (0.16 + (p.spec.rot - 60) * 0.007) * (ball.owner === p ? 0.78 : 1.0);
+          const targetAng = Math.atan2(vyIn, vxIn), turnRate = (0.18 + (p.spec.rot - 60) * 0.0075) * (ball.owner === p ? 0.8 : 1.0);
           let diff = targetAng - p.aimAngle; while (diff > Math.PI) diff -= Math.PI*2; while (diff < -Math.PI) diff += Math.PI*2;
           p.aimAngle += diff * Math.min(1, turnRate); p.dirX = Math.cos(p.aimAngle); p.dirY = Math.sin(p.aimAngle);
         }
@@ -1023,9 +1055,7 @@ function step() {
     if (!locked) { p.vx = p.vx*0.8 + vxIn*speed*0.28; p.vy = p.vy*0.8 + vyIn*speed*0.28; } else if (p.slideTimer === 0) { p.vx *= 0.85; p.vy *= 0.85; }
     const pad = r * 0.65; p.x = Math.max(f.x + pad, Math.min(f.x + f.w - pad, p.x + p.vx)); p.y = Math.max(f.y + pad, Math.min(f.y + f.h - pad, p.y + p.vy));
     const speedMag = Math.hypot(p.vx, p.vy);
-    const fwdDot = speedMag > 0.15 ? (p.vx * p.dirX + p.vy * p.dirY) / speedMag : 1;
-    p.strideSign = fwdDot >= -0.25 ? 1 : -1;
-    p.stride += speedMag * 0.16 * p.strideSign;
+    p.stride += speedMag * 0.16;
     if (!ball.owner && p.touchLock===0 && p.downedTimer===0 && ball.z<22 && Math.hypot(ball.x-p.x,ball.y-p.y)<r + ball.r * 0.55) {
       if (p.slideTimer > 0) { const sweet = 1 + (Math.random() < 0.35 ? 0.2 : 0), pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * SHOT_BOOST * sweet); ball.vx = p.dirX * pwr; ball.vy = p.dirY * pwr; ball.vz = p.spec.slideLob ? 11.4 : 2.4; ball.curve = 0; ball.shotPower = pwr; ball.shotOrigin = { x: p.x, y: p.y }; ball.fromShot = true; ball.lowBounces = 0; p.postShotSlideCd = 30; lastTouch = p; p.touchLock = 18; sfx("kick"); }
       else { if (ball.fromShot && lastTouch && lastTouch.team !== p.team) { p.stats.intercepts++; if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++; if (isInOwnBox(p, f)) { p.stats.saves++; if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++; } } ball.owner = p; ball.curve = 0; ball.fromShot = false; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch"); }
@@ -1077,28 +1107,39 @@ function drawGoalNet(f, isTop) { const gL = -f.goal/2, gR = f.goal/2, yFront = i
 function drawClassicBall(b) { const pt = project25D(b.x, b.y, b.z), rr = (b.r + b.z*0.07)*pt.scale, sh = project25D(b.x, b.y, 0); ctx.beginPath(); ctx.ellipse(sh.x, sh.y+3*pt.scale, b.r*pt.scale, b.r*0.5*pt.scale, 0, 0, Math.PI*2); ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fill(); ctx.save(); ctx.translate(pt.x, pt.y); ctx.rotate(b.spin); const grad = ctx.createRadialGradient(-rr*0.35,-rr*0.35,rr*0.1,0,0,rr); grad.addColorStop(0,"#ffffff"); grad.addColorStop(0.75,"#e2e8f0"); grad.addColorStop(1,"#64748b"); ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2); ctx.fillStyle=grad; ctx.fill(); ctx.fillStyle="#0f172a"; ctx.beginPath(); ctx.arc(0,0,rr*0.28,0,Math.PI*2); ctx.fill(); for (let i=0;i<5;i++) { const a = (i*Math.PI*2)/5; ctx.beginPath(); ctx.arc(Math.cos(a)*rr*0.66, Math.sin(a)*rr*0.66, rr*0.16, 0, Math.PI*2); ctx.fill(); } ctx.restore(); }
 function octantFromAngle(ang) { return Math.round((((ang % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI / 4)) % 8; }
 function drawHair8(ctx, spec, x, y, s, oct, isSlide) {
-  const xShift = Math.max(-2.2*s, Math.min(2.2*s, (oct === 0 || oct === 1 || oct === 7 ? 1.8*s : oct === 3 || oct === 4 || oct === 5 ? -1.8*s : 0)));
   const isBack = oct === 5 || oct === 6 || oct === 7;
-  ctx.fillStyle = spec.hair;
-  if (isBack) {
-    ctx.beginPath(); ctx.arc(x + xShift*0.3, y-1.0*s, 7.6*s, 0, Math.PI*2); ctx.fill();
-    if (spec.hairStyle === "long") ctx.fillRect(x - 7.6*s + xShift*0.3, y-0.5*s, 15.2*s, 11.5*s);
-    else if (spec.hairStyle === "punk") { ctx.beginPath(); ctx.moveTo(x-4.2*s+xShift*0.3,y-6.5*s); ctx.lineTo(x+xShift*0.3,y-13.5*s); ctx.lineTo(x+4.2*s+xShift*0.3,y-6.5*s); ctx.fill(); }
-    else if (spec.hairStyle === "ninja") { ctx.fillStyle = "#0f172a"; ctx.fillRect(x-7.5*s, y-3*s, 15*s, 2.8*s); }
-    return;
-  }
-  if (spec.hairStyle === "buzz") { ctx.beginPath(); ctx.arc(x+xShift*0.3, y-1.5*s, 7.1*s, Math.PI, 0); ctx.fill(); }
-  else if (spec.hairStyle === "long") { ctx.beginPath(); ctx.arc(x+xShift*0.25, y-1.5*s, 8.2*s, Math.PI*0.9, Math.PI*2.1); ctx.fill(); ctx.fillRect(x-8.0*s+xShift*0.25, y-1*s, 3.2*s, 9.5*s); ctx.fillRect(x+4.8*s+xShift*0.25, y-1*s, 3.2*s, 9.5*s); }
-  else if (spec.hairStyle === "punk") { ctx.beginPath(); ctx.arc(x+xShift*0.3, y-2*s, 7.6*s, Math.PI, 0); ctx.fill(); ctx.beginPath(); ctx.moveTo(x-4*s+xShift*0.3,y-7.8*s); ctx.lineTo(x+xShift*0.3,y-14.2*s); ctx.lineTo(x+4*s+xShift*0.3,y-7.8*s); ctx.fill(); }
-  else if (spec.hairStyle === "stache") { ctx.beginPath(); ctx.arc(x+xShift*0.3, y-2*s, 7.3*s, Math.PI, 0); ctx.fill(); if (!isSlide && (oct === 1 || oct === 2 || oct === 3)) ctx.fillRect(x-4.2*s+xShift*0.3, y+2.2*s, 8.4*s, 2.4*s); }
-  else if (spec.hairStyle === "ninja") { ctx.beginPath(); ctx.arc(x+xShift*0.3, y-1.8*s, 7.3*s, Math.PI, 0); ctx.fill(); ctx.fillStyle = "#0f172a"; ctx.fillRect(x-7.5*s+xShift*0.3, y-3.8*s, 15*s, 2.8*s); }
-  if (!isSlide && (oct === 1 || oct === 2 || oct === 3)) {
-    const eyeShift = (oct === 1 ? 1.8 : oct === 3 ? -1.8 : 0) * s;
+  const hideEyes = spec.hairStyle === "long";
+  if (!isBack && !isSlide && !hideEyes && (oct === 1 || oct === 2 || oct === 3)) {
+    const eyeShift = (oct === 1 ? 1.5 : oct === 3 ? -1.5 : 0) * s;
     ctx.fillStyle = "#0f172a";
     ctx.beginPath();
-    ctx.arc(x - 2.6*s + eyeShift, y - 0.5*s, 1.25*s, 0, Math.PI*2);
-    ctx.arc(x + 2.6*s + eyeShift, y - 0.5*s, 1.25*s, 0, Math.PI*2);
+    ctx.arc(x - 2.5*s + eyeShift, y + 0.2*s, 1.15*s, 0, Math.PI*2);
+    ctx.arc(x + 2.5*s + eyeShift, y + 0.2*s, 1.15*s, 0, Math.PI*2);
     ctx.fill();
+  }
+  ctx.fillStyle = spec.hair;
+  if (isBack) {
+    ctx.beginPath(); ctx.arc(x, y - 0.8*s, 7.6*s, 0, Math.PI*2); ctx.fill();
+    if (spec.hairStyle === "long") ctx.fillRect(x - 7.4*s, y - 0.4*s, 14.8*s, 11*s);
+    else if (spec.hairStyle === "punk") { ctx.beginPath(); ctx.moveTo(x-3.8*s,y-6*s); ctx.lineTo(x,y-13*s); ctx.lineTo(x+3.8*s,y-6*s); ctx.fill(); }
+    else if (spec.hairStyle === "ninja") { ctx.fillStyle = "#0f172a"; ctx.fillRect(x-7.4*s, y-2.8*s, 14.8*s, 2.8*s); }
+    return;
+  }
+  if (spec.hairStyle === "buzz") { ctx.beginPath(); ctx.arc(x, y - 1.2*s, 7.2*s, Math.PI, 0); ctx.fill(); }
+  else if (spec.hairStyle === "long") {
+    ctx.beginPath(); ctx.arc(x, y - 1.2*s, 8.2*s, Math.PI*0.9, Math.PI*2.1); ctx.fill();
+    ctx.fillRect(x - 7.8*s, y - 0.8*s, 3.2*s, 9.5*s);
+    ctx.fillRect(x + 4.6*s, y - 0.8*s, 3.2*s, 9.5*s);
+    ctx.beginPath(); ctx.moveTo(x - 7.2*s, y - 1*s); ctx.quadraticCurveTo(x, y + 4.2*s, x + 7.2*s, y - 1*s); ctx.lineTo(x + 7.2*s, y - 6*s); ctx.lineTo(x - 7.2*s, y - 6*s); ctx.closePath(); ctx.fill();
+  } else if (spec.hairStyle === "punk") {
+    ctx.beginPath(); ctx.arc(x, y - 1.6*s, 7.5*s, Math.PI, 0); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x-3.8*s,y-7.2*s); ctx.lineTo(x,y-13.6*s); ctx.lineTo(x+3.8*s,y-7.2*s); ctx.fill();
+  } else if (spec.hairStyle === "stache") {
+    ctx.beginPath(); ctx.arc(x, y - 1.6*s, 7.2*s, Math.PI, 0); ctx.fill();
+    if (!isSlide && (oct === 1 || oct === 2 || oct === 3)) ctx.fillRect(x-4.2*s, y+2.2*s, 8.4*s, 2.2*s);
+  } else if (spec.hairStyle === "ninja") {
+    ctx.beginPath(); ctx.arc(x, y - 1.5*s, 7.2*s, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#0f172a"; ctx.fillRect(x-7.4*s, y-3.4*s, 14.8*s, 2.8*s);
   }
 }
 function getKickAnim(p, s) {
@@ -1108,7 +1149,7 @@ function getKickAnim(p, s) {
 }
 function drawLegsWithKick(ctx, p, pt, s, strideSwing) {
   ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 5.5*s; ctx.lineCap = "round";
-  const ka = getKickAnim(p, s), perpX = -p.dirY, perpY = p.dirX;
+  const ka = getKickAnim(p, s);
   if (ka) {
     const hipOff = 5.2 * s;
     ctx.beginPath();
@@ -1118,11 +1159,14 @@ function drawLegsWithKick(ctx, p, pt, s, strideSwing) {
     ctx.lineTo(pt.x + ka.perpX*ka.kickSide*hipOff + p.dirX*ka.swing, pt.y + 1.0*s + p.dirY*ka.swing*0.55);
     ctx.stroke(); return ka;
   }
-  const lHipX = pt.x - perpX * 5.2 * s, rHipX = pt.x + perpX * 5.2 * s;
-  const lLift = Math.max(0, Math.sin(p.stride)) * 3.8 * s, rLift = Math.max(0, -Math.sin(p.stride)) * 3.8 * s;
+  const spd = Math.hypot(p.vx, p.vy);
+  const mx = spd > 0.2 ? p.vx / spd : 0, my = spd > 0.2 ? p.vy / spd : 0;
+  const lLift = Math.max(0, Math.sin(p.stride)) * 3.6 * s, rLift = Math.max(0, -Math.sin(p.stride)) * 3.6 * s;
   ctx.beginPath();
-  ctx.moveTo(lHipX, pt.y - 9.5 * s); ctx.lineTo(lHipX + p.dirX * strideSwing, pt.y + 1.5 * s - lLift + p.dirY * strideSwing * 0.35);
-  ctx.moveTo(rHipX, pt.y - 9.5 * s); ctx.lineTo(rHipX - p.dirX * strideSwing, pt.y + 1.5 * s - rLift - p.dirY * strideSwing * 0.35);
+  ctx.moveTo(pt.x - 4.8 * s, pt.y - 9.5 * s);
+  ctx.lineTo(pt.x - 4.8 * s + mx * strideSwing, pt.y + 1.5 * s - lLift + my * strideSwing * 0.3);
+  ctx.moveTo(pt.x + 4.8 * s, pt.y - 9.5 * s);
+  ctx.lineTo(pt.x + 4.8 * s - mx * strideSwing, pt.y + 1.5 * s - rLift - my * strideSwing * 0.3);
   ctx.stroke(); return null;
 }
 function draw() {
@@ -1147,19 +1191,20 @@ function draw() {
         else if (p.slideTimer > 0) { ctx.save(); ctx.translate(pt.x,pt.y); ctx.rotate(p.aimAngle); ctx.fillStyle="#0f172a"; ctx.fillRect(-13*s,-8.5*s,24*s,5.5*s); ctx.fillRect(-13*s,3*s,24*s,5.5*s); ctx.fillStyle=shirt; ctx.fillRect(-15*s,-6*s,14*s,12*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(-20*s,0,7*s,0,Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, -20*s, 0, s, oct, true); ctx.restore(); }
         else if (p.recoverTimer > 0) { const t = 1 - (p.recoverTimer / Math.max(1, p.recoverMax)), legLen = (8 + t * 2) * s, lift = t * 10 * s; ctx.strokeStyle="#0f172a"; ctx.lineWidth=5.5*s; ctx.beginPath(); ctx.moveTo(pt.x-4.5*s, pt.y-legLen-lift*0.4); ctx.lineTo(pt.x-9*s, pt.y+1.5*s); ctx.moveTo(pt.x+4.5*s, pt.y-legLen-lift*0.5); ctx.lineTo(pt.x+4.5*s, pt.y+1.5*s); ctx.stroke(); ctx.fillStyle=shirt; ctx.fillRect(pt.x-9.2*s, pt.y-(16+lift)*s, 18.4*s, 14*s); ctx.fillStyle="#fde68a"; ctx.beginPath(); ctx.arc(pt.x, pt.y-(23+lift)*s, 7.6*s, 0, Math.PI*2); ctx.fill(); drawHair8(ctx, p.spec, pt.x, pt.y-(23+lift)*s, s, oct, false); }
         else {
-          const crouch = p.slideDelay > 0 ? 5*s : 0, swing = Math.sin(p.stride)*4.6*s;
+          const crouch = p.slideDelay > 0 ? 5*s : 0, swing = Math.sin(p.stride)*4.2*s;
           const ka = drawLegsWithKick(ctx, p, pt, s, swing);
-          const sideFactor = Math.abs(p.dirX), bodyW = (18.4 - sideFactor * 5.2) * s;
-          const torsoAngle = p.dirX * 0.2 + (ka ? ka.lean * 0.035 : 0);
-          const leanX = (ka ? ka.lean * ka.perpX : 0) + p.dirX * 1.2 * s;
-          const armOut = ka ? ka.armSpread : 0, armBob = Math.cos(p.stride) * 1.2 * s;
+          const spd = Math.hypot(p.vx, p.vy), mvX = spd > 0.2 ? p.vx / spd : 0;
+          const bodyW = (18.4 - Math.abs(mvX) * 4.4) * s;
+          const torsoAngle = mvX * 0.16 + (ka ? ka.lean * 0.03 : 0);
+          const leanX = (ka ? ka.lean * ka.perpX : 0) + mvX * 1.4 * s;
+          const armOut = ka ? ka.armSpread : 0, armBob = Math.cos(p.stride) * 1.0 * s;
           ctx.save();
           ctx.translate(pt.x + leanX, pt.y - 17.2 * s + crouch); ctx.rotate(torsoAngle);
           ctx.fillStyle = shirt; ctx.beginPath(); ctx.roundRect(-bodyW/2, -7.8 * s, bodyW, 15.5 * s, 4 * s); ctx.fill();
           ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 3.4 * s; ctx.lineCap = "round";
           ctx.beginPath();
-          ctx.moveTo(-bodyW/2 + 1.5*s, -3.5*s); ctx.lineTo(-bodyW/2 - (5.2 + armOut*0.5)*s, 4.5*s + swing*0.24 - armBob - (ka?armOut*0.4:0));
-          ctx.moveTo(bodyW/2 - 1.5*s, -3.5*s); ctx.lineTo(bodyW/2 + (5.2 + armOut*0.5)*s, 4.5*s - swing*0.24 + armBob - (ka?armOut*0.4:0));
+          ctx.moveTo(-bodyW/2 + 1.5*s, -3.5*s); ctx.lineTo(-bodyW/2 - (5.2 + armOut*0.5)*s, 4.5*s - armBob - (ka?armOut*0.4:0));
+          ctx.moveTo(bodyW/2 - 1.5*s, -3.5*s); ctx.lineTo(bodyW/2 + (5.2 + armOut*0.5)*s, 4.5*s + armBob - (ka?armOut*0.4:0));
           ctx.stroke(); ctx.restore();
           ctx.fillStyle = "#fde68a"; ctx.beginPath(); ctx.arc(pt.x+leanX, pt.y-32*s+crouch, 7.8*s, 0, Math.PI*2); ctx.fill();
           drawHair8(ctx, p.spec, pt.x+leanX, pt.y-32*s+crouch, s, oct, false);
