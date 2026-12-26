@@ -180,7 +180,7 @@
   <div class="vignette" id="vignette">
     <div class="title" id="vignetteTitle">ARENA <span>DRAFT</span></div>
     <div class="win-lineup hidden" id="winLineup"></div>
-    <div class="sub" id="vignetteSub">v0.3 BETA • 2.5D</div>
+    <div class="sub" id="vignetteSub">v0.3.1 BETA • 2.5D</div>
   </div>
 
   <div class="summary-overlay hidden" id="summaryOverlay">
@@ -209,7 +209,7 @@
   <!-- HOME v0.3 -->
   <div class="screen menu" id="homeScreen">
     <div class="menu-head">
-      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">v0.3 BETA</small></h1>
+      <h1>ARENA <span>DRAFT</span> <small style="font-size:0.75rem;color:var(--accent-2)">v0.3.1 BETA</small></h1>
       <div class="row">
         <button class="pill-btn" id="profileSidebarBtn">Jogador: Guest-00000 ▾</button>
         <span class="pill" id="eloPill">Elo SA: 1200</span>
@@ -301,11 +301,7 @@
         <button class="mode-card" data-mode="Sala Aberta"><strong>Sala Aberta</strong><br><small style="color:var(--muted)">3 min placar livre • liberado para Guest</small></button>
         <button class="mode-card" data-mode="Treino"><strong>Treino</strong><br><small style="color:var(--muted)">Sem cronômetro • liberado para Guest</small></button>
       </div>
-      <div class="rooms hidden" id="openRooms">
-        <button class="room-pill active" data-fmt="3v3">Sala #1 • 3v3</button>
-        <button class="room-pill" data-fmt="4v4">Sala #2 • 4v4</button>
-        <button class="room-pill" data-fmt="5v5">Sala #3 • 5v5</button>
-      </div>
+      <div class="rooms hidden" id="openRooms"></div>
       <div class="cond-bar">
         <button class="primary" id="compAdvanceBtn">Avançar</button>
         <div id="readyActionGroup" class="row hidden">
@@ -566,6 +562,15 @@ const ROSTER = [
   { id: "leo", name: "Leo", hairStyle: "ninja", hair: "#e2e8f0", shirtBlue: "#0ea5e9", shirtRed: "#f59e0b", size: 96, spdFree: 87, spdBall: 82, rot: 88, kick: 86, lob: 85, slideDist: 87, slideStart: 85, getUpSec: 0.40, slideDmg: 82, resist: 84, slideKick: 86, slidePowerMult: 1.30, slideSpdMult: 0.36, slideDistMult: 2.15, slideDelayMult: 1.5, canLobStanding: false, slideLob: true, curveDir: 0, leftFooted: false }
 ];
 const FORMATS = { "3v3": { n: 3, w: 620, h: 740, goal: 146, goalDepth: 46 }, "4v4": { n: 4, w: 680, h: 820, goal: 171, goalDepth: 54 }, "5v5": { n: 5, w: 740, h: 900, goal: 198, goalDepth: 62 } };
+const OPEN_ROOMS_CATALOG = [
+  { id: "room-3v3-human", name: "Sala #1 • 3v3", fmt: "3v3", hasBots: false },
+  { id: "room-4v4-human", name: "Sala #2 • 4v4", fmt: "4v4", hasBots: false },
+  { id: "room-5v5-human", name: "Sala #3 • 5v5", fmt: "5v5", hasBots: false },
+  { id: "room-3v3-bots",  name: "Sala #4 • 3v3 (Bots Fixos)", fmt: "3v3", hasBots: true },
+  { id: "room-4v4-bots",  name: "Sala #5 • 4v4 (Bots Fixos)", fmt: "4v4", hasBots: true },
+  { id: "room-5v5-bots",  name: "Sala #6 • 5v5 (Bots Fixos)", fmt: "5v5", hasBots: true }
+];
+let selectedOpenRoom = OPEN_ROOMS_CATALOG[0];
 
 let selectedChar = ROSTER[0].id, lockedFormat = "3v3", mode = "Competitivo", region = "SA", tzOffset = -3, tzLabel = "São Paulo (BRT)", statTab = "pts";
 let charReturnScreen = "play", isSpectator = false, trainWithBots = false, showTelemetry = false;
@@ -800,7 +805,43 @@ document.querySelectorAll("#modeGrid .mode-card").forEach(el => {
 document.getElementById("specToggle").onchange = e => { isSpectator = mode === "Competitivo" ? false : e.target.checked; };
 document.getElementById("trainBotsToggle").onchange = e => { trainWithBots = e.target.checked; };
 document.getElementById("telemetryToggle").onchange = e => { showTelemetry = e.target.checked; };
-document.querySelectorAll("#openRooms .room-pill").forEach(el => { el.onclick = () => { document.querySelectorAll("#openRooms .room-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); lockedFormat = el.dataset.fmt; }; });
+let openRoomsList = [...OPEN_ROOMS_CATALOG];
+function renderOpenRoomsCatalog() {
+  const wrap = document.getElementById("openRooms");
+  if (!wrap) return;
+  wrap.innerHTML = openRoomsList.map((r, idx) => {
+    const active = selectedOpenRoom && selectedOpenRoom.id === r.id;
+    return `<button class="room-pill ${active ? "active" : ""}" data-room-idx="${idx}">${r.name}</button>`;
+  }).join("");
+  wrap.querySelectorAll(".room-pill").forEach(btn => {
+    btn.onclick = () => {
+      const rm = openRoomsList[Number(btn.dataset.roomIdx)];
+      if (!rm) return;
+      selectedOpenRoom = rm;
+      lockedFormat = FORMATS[rm.fmt] ? rm.fmt : "3v3";
+      renderOpenRoomsCatalog();
+    };
+  });
+}
+async function loadSupabaseRoomsCatalog() {
+  if (!SUPABASE_CONFIG.enabled || !sbClient) return;
+  try {
+    const { data, error } = await sbClient.from("rooms").select("id,name,format,has_bots,status").order("created_at", { ascending: true });
+    if (!error && Array.isArray(data) && data.length >= 6) {
+      openRoomsList = data.slice(0, 6).map((r, i) => ({
+        id: r.id || `room-${i}`,
+        name: r.name || OPEN_ROOMS_CATALOG[i].name,
+        fmt: FORMATS[r.format] ? r.format : OPEN_ROOMS_CATALOG[i].fmt,
+        hasBots: Boolean(r.has_bots)
+      }));
+      selectedOpenRoom = openRoomsList[0];
+      lockedFormat = selectedOpenRoom.fmt;
+      renderOpenRoomsCatalog();
+    }
+  } catch {}
+}
+renderOpenRoomsCatalog();
+loadSupabaseRoomsCatalog();
 
 function openCharScreen(returnTo) { charReturnScreen = returnTo; showScreen("char"); }
 document.getElementById("pickCharFromPlayBtn").onclick = () => openCharScreen("play");
@@ -938,7 +979,8 @@ function spdFromRating(r, withBall) { return Math.max(0.4, ((1.85 + (r - 60) * 0
 function playerMaxShot(spec) { return Math.min(SHOT_MAX, (5.4 + (spec.kick - 60) * 0.16) * PACE * 1.15 * 1.5 * SHOT_BOOST); }
 function updateHud() {
   const secCeil = Math.ceil(timeLeft), mins = String(Math.floor(secCeil/60)).padStart(2,"0"), secs = String(secCeil%60).padStart(2,"0");
-  const clkText = mode === "Treino" ? `TREINO • LIVRE${isSpectator?" • ESP":""}` : `${overtime?"PRO ":""}${mins}:${secs} • ${mode.toUpperCase()}${isSpectator?" • ESP":""}`;
+  const roomTag = mode === "Sala Aberta" && selectedOpenRoom ? ` • ${selectedOpenRoom.name.toUpperCase()}` : "";
+  const clkText = mode === "Treino" ? `TREINO • LIVRE${isSpectator?" • ESP":""}` : `${overtime?"PRO ":""}${mins}:${secs} • ${mode.toUpperCase()}${roomTag}${isSpectator?" • ESP":""}`;
   const user = players.find(p => p.isUser), hasBall = Boolean(user && ball.owner === user), actText = hasBall ? (input.actionAim !== null ? "MIRAR" : "CHUTE") : "SLIDE";
   const showCd = mode !== "Treino" && !overtime && secCeil <= 10 && secCeil >= 0;
   const cdEl = document.getElementById("hudCountdown");
@@ -958,7 +1000,7 @@ function spawnPositions(keepScore) {
   if (!keepScore) { score = { blue: 0, red: 0 }; matchStats = { shots: 0, blueSteals: 0, redSteals: 0, blueIntercepts: 0, redIntercepts: 0, blueSaves: 0, redSaves: 0, blueAssists: 0, redAssists: 0, blueTicks: 0, totalTicks: 0 }; timeLeft = mode === "Treino" ? 0 : 180; overtime = false; matchEnded = false; goalPause = 0; endingPause = 0; lastBeepSec = 99; slideLockCd = 0; postFlash = null; lastTouch = null; lastPasser = null; lastHudKey = ""; updateHud(); }
   const f = fieldRect(); ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 8.2, owner: null, spin: 0, lowBounces: 0, curve: 0, shotPower: 0, shotOrigin: { x: 0, y: 0 }, fromShot: false }; players = [];
   let bBot = 0, rBot = 0; const userNick = profile.loggedIn ? profile.nick : profile.guestId;
-  const soloEmptyTrain = mode === "Treino" && !trainWithBots, openRoomNoBots = mode === "Sala Aberta", includeBots = !openRoomNoBots && (mode !== "Treino" || trainWithBots);
+  const soloEmptyTrain = mode === "Treino" && !trainWithBots, openRoomFixedBots = mode === "Sala Aberta" && Boolean(selectedOpenRoom && selectedOpenRoom.hasBots), includeBots = openRoomFixedBots || (mode !== "Sala Aberta" && (mode !== "Treino" || trainWithBots));
   for (let i = 0; i < f.n; i++) {
     const xx = f.x + f.w * ((i + 1) / (f.n + 1)), bSpec = i === 0 ? getSpecById(selectedChar) : ROSTER[(i + 1) % ROSTER.length], by = f.y + f.h * (i === 0 ? 0.64 : 0.78);
     if (i === 0 || includeBots) { const isUser = i === 0 && !isSpectator; players.push(makePlayer("blue", isUser, isUser ? userNick : `Bot ${++bBot}`, bSpec, i, xx, by)); }
@@ -967,7 +1009,7 @@ function spawnPositions(keepScore) {
   cam.x = 0; cam.y = 145;
 }
 function toggleSpectatorInPlace() {
-  if (mode === "Competitivo" || mode === "Sala Aberta") return;
+  if (mode === "Competitivo" || (mode === "Sala Aberta" && !selectedOpenRoom?.hasBots)) return;
   const f = fieldRect(), prevUser = players.find(p => p.isUser), userNick = profile.loggedIn ? profile.nick : profile.guestId;
   isSpectator = !isSpectator; document.getElementById("specToggle").checked = isSpectator;
   if (isSpectator && prevUser) { prevUser.isUser = false; prevUser.label = "Bot Sub"; players.push(makePlayer("red", false, "Bot Sub", ROSTER[3], f.n, f.x + f.w - 28, 0)); }
@@ -992,7 +1034,8 @@ function computeMVP() {
 function finishMatch(reason, simpleOnly = false) {
   if (matchEnded) return; matchEnded = true; running = false; sfx("whistle");
   const win = score.blue > score.red, draw = score.blue === score.red, winnerTeam = win ? "blue" : score.red > score.blue ? "red" : null, mvp = computeMVP();
-  pushHistory({ mode, fmt: lockedFormat, spec: isSpectator, blue: score.blue, red: score.red, mvp: mvp.name, date: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+  const roomLabel = mode === "Sala Aberta" && selectedOpenRoom ? `${lockedFormat} (${selectedOpenRoom.hasBots ? "Bots" : "Sem Bots"})` : lockedFormat;
+  pushHistory({ mode, fmt: roomLabel, spec: isSpectator, blue: score.blue, red: score.red, teamA: "AZUL", teamB: "VERM", mvp: mvp.name, goalsLog: [], date: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
   if (mode === "Competitivo" && profile.loggedIn && !isSpectator) { eloByRegion[region] = Math.max(800, eloByRegion[region] + (win ? 18 : draw ? 3 : -14)); updateEloPill(); }
   const posseBlue = matchStats.totalTicks ? Math.round((matchStats.blueTicks / matchStats.totalTicks) * 100) : 50;
   document.getElementById("summaryTitle").textContent = reason || (win ? "Vitória do Time Azul" : draw ? "Empate" : "Vitória do Time Vermelho");
@@ -1300,7 +1343,8 @@ function enterGame() {
   sfx("start");
   isSpectator = mode === "Competitivo" || mode === "Sala Aberta" ? false : document.getElementById("specToggle").checked;
   trainWithBots = document.getElementById("trainBotsToggle").checked; showTelemetry = document.getElementById("telemetryToggle").checked;
-  playVignette(`${mode.toUpperCase()} • ${lockedFormat.toUpperCase()}${isSpectator?" • ESP":""}`, 1000, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
+  const vigRoom = mode === "Sala Aberta" && selectedOpenRoom ? selectedOpenRoom.name.toUpperCase() : lockedFormat.toUpperCase();
+  playVignette(`${mode.toUpperCase()} • ${vigRoom}${isSpectator?" • ESP":""}`, 1000, () => { showScreen("game"); spawnPositions(false); running=false; startCountdown(null, ()=>running=true); });
 }
 document.getElementById("readyStartBtn").onclick = enterGame;
 document.getElementById("toggleSpecHudBtn").onclick = () => { sfx("click"); toggleSpectatorInPlace(); };
