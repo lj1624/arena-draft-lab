@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Arena Draft • v0.3 Beta (2.5D)</title>
+  <title>Arena Draft • v0.3 Beta (2.5D + Supabase)</title>
   <style>
     :root {
       --bg: #071322; --panel: #10243b; --panel-2: #0b192b; --border: #27486e;
@@ -174,6 +174,7 @@
     .tbtn { width: 86px; height: 86px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); background: rgba(34, 197, 94, 0.9); color: #052e16; font-weight: 900; font-size: 0.88rem; touch-action: none; }
     .tbtn.slide-mode { background: rgba(250, 204, 21, 0.92); color: #1c1917; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="vignette" id="vignette">
@@ -497,6 +498,63 @@
   </div>
 
 <script>
+const SUPABASE_CONFIG = {
+  url: window.ARENA_SUPABASE_URL || "",
+  anonKey: window.ARENA_SUPABASE_ANON_KEY || "",
+  enabled: false
+};
+let sbClient = null, sbSyncStatus = "local-only";
+function initSupabaseLayer() {
+  try {
+    if (window.supabase && SUPABASE_CONFIG.url && SUPABASE_CONFIG.anonKey) {
+      sbClient = window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.anonKey);
+      SUPABASE_CONFIG.enabled = true;
+      sbSyncStatus = "connected";
+    }
+  } catch { sbSyncStatus = "fallback-local"; }
+}
+async function sbSyncProfile() {
+  if (!SUPABASE_CONFIG.enabled || !sbClient || !profile.loggedIn) return;
+  try {
+    await sbClient.from("profiles").upsert({
+      email: profile.email,
+      nick: profile.nick,
+      elo_sa: eloByRegion.SA,
+      elo_eu: eloByRegion.EU,
+      elo_na: eloByRegion.NA,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "email" });
+  } catch {}
+}
+async function sbInsertMatch(entry) {
+  if (!SUPABASE_CONFIG.enabled || !sbClient) return;
+  try {
+    await sbClient.from("matches").insert({
+      mode: entry.mode,
+      fmt: entry.fmt,
+      blue_score: entry.blue,
+      red_score: entry.red,
+      mvp: entry.mvp || null,
+      region,
+      player_nick: profile.loggedIn ? profile.nick : profile.guestId
+    });
+  } catch {}
+}
+async function sbPullRecentMatches() {
+  if (!SUPABASE_CONFIG.enabled || !sbClient) return;
+  try {
+    const { data, error } = await sbClient.from("matches").select("*").order("created_at", { ascending: false }).limit(25);
+    if (!error && Array.isArray(data) && data.length) {
+      matchHistory = data.map(r => ({
+        mode: r.mode, fmt: r.fmt, spec: false,
+        blue: r.blue_score, red: r.red_score, mvp: r.mvp || "—",
+        date: new Date(r.created_at || Date.now()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
+      }));
+    }
+  } catch {}
+}
+initSupabaseLayer();
+
 const PACE = 0.70 * 0.85, SHOT_MAX = 40, SLIDE_KICK_MAX = 48, SHOT_BOOST = 1.10;
 const ROSTER = [
   { id: "kai", name: "Kai", hairStyle: "buzz", hair: "#cbd5e1", shirtBlue: "#0284c7", shirtRed: "#ef4444", size: 92, spdFree: 91, spdBall: 86, rot: 93, kick: 82, lob: 84, slideDist: 82, slideStart: 88, getUpSec: 0.32, slideDmg: 76, resist: 78, slideKick: 80, slidePowerMult: 1.50, slideSpdMult: 0.56, slideDistMult: 2.00, slideDelayMult: 1.0, canLobStanding: false, slideLob: false, curveDir: 0, leftFooted: false },
@@ -528,9 +586,9 @@ let chatMessages = JSON.parse(localStorage.getItem(CHAT_KEY) || "null") || [
 ];
 let teamRoster = JSON.parse(localStorage.getItem(TEAM_KEY) || "null");
 
-function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {} }
+function saveProfile() { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {} sbSyncProfile(); }
 function saveTeamRoster() { try { if (teamRoster) localStorage.setItem(TEAM_KEY, JSON.stringify(teamRoster)); else localStorage.removeItem(TEAM_KEY); } catch {} }
-function pushHistory(entry) { matchHistory = [entry, ...matchHistory].slice(0, 25); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(matchHistory)); } catch {} }
+function pushHistory(entry) { matchHistory = [entry, ...matchHistory].slice(0, 25); try { localStorage.setItem(HISTORY_KEY, JSON.stringify(matchHistory)); } catch {} sbInsertMatch(entry); }
 function saveChat() { try { localStorage.setItem(CHAT_KEY, JSON.stringify(chatMessages.slice(-60))); } catch {} }
 
 function encodeRecoveryCode(p) {
@@ -689,7 +747,8 @@ function syncProfileUI() {
   document.getElementById("chatComposerRow").classList.toggle("hidden", !profile.loggedIn);
   document.getElementById("chatGuestNote").classList.toggle("hidden", profile.loggedIn);
   document.getElementById("sendDmBtn").disabled = !profile.loggedIn;
-  document.getElementById("accountStatus").textContent = profile.loggedIn ? `Logado como ${profile.email || profile.nick}.` : "Faça login para acessar mais recursos do jogo.";
+  const sbTag = SUPABASE_CONFIG.enabled ? "Supabase ativo" : "Modo local (Supabase aguardando chaves)";
+  document.getElementById("accountStatus").textContent = (profile.loggedIn ? `Logado como ${profile.email || profile.nick}. ` : "Faça login para acessar mais recursos do jogo. ") + `[${sbTag}]`;
 }
 syncProfileUI();
 
@@ -1057,10 +1116,17 @@ function step() {
     if (p.slideDelay === 1) { const distFrames = Math.round((15 + (p.spec.slideDist - 60) * 0.25) * p.spec.slideDistMult); p.slideMax = distFrames; p.slideTimer = distFrames; p.slideCd = Math.max(76, Math.round((96 - (p.spec.slideDist - 60) * 0.45) * 1.55)); const slideSpd = (5.2 + (p.spec.slideDist - 60) * 0.06) * PACE * p.spec.slideSpdMult; p.vx = Math.cos(p.slideAngle) * slideSpd; p.vy = Math.sin(p.slideAngle) * slideSpd; }
     if (p.slideTimer === 1) { p.recoverMax = Math.max(38, Math.round((p.spec.getUpSec + 0.15) * 60 * 1.35)); p.recoverTimer = p.recoverMax; }
     const locked = p.slideTimer>0 || p.recoverTimer>0 || p.downedTimer>0 || p.slideDelay>0, speed = spdFromRating(ball.owner===p ? p.spec.spdBall : p.spec.spdFree, ball.owner===p);
-    if (!locked) { p.vx = p.vx*0.8 + vxIn*speed*0.28; p.vy = p.vy*0.8 + vyIn*speed*0.28; } else if (p.slideTimer === 0) { p.vx *= 0.85; p.vy *= 0.85; }
+    if (!locked) {
+      const hasInput = Math.hypot(vxIn, vyIn) > 0.05;
+      const damp = hasInput ? 0.72 : 0.42;
+      const blend = hasInput ? 0.36 : 0;
+      p.vx = p.vx * damp + vxIn * speed * blend;
+      p.vy = p.vy * damp + vyIn * speed * blend;
+      if (!hasInput && Math.hypot(p.vx, p.vy) < 0.14) { p.vx = 0; p.vy = 0; }
+    } else if (p.slideTimer === 0) { p.vx *= 0.82; p.vy *= 0.82; }
     const pad = r * 0.65; p.x = Math.max(f.x + pad, Math.min(f.x + f.w - pad, p.x + p.vx)); p.y = Math.max(f.y + pad, Math.min(f.y + f.h - pad, p.y + p.vy));
     const speedMag = Math.hypot(p.vx, p.vy);
-    p.stride += speedMag * 0.16;
+    if (speedMag > 0.18) p.stride += speedMag * 0.17; else p.stride *= 0.75;
     if (!ball.owner && p.touchLock===0 && p.downedTimer===0 && ball.z<22 && Math.hypot(ball.x-p.x,ball.y-p.y)<r + ball.r * 0.55) {
       if (p.slideTimer > 0) { const sweet = 1 + (Math.random() < 0.35 ? 0.2 : 0), pwr = Math.min(SLIDE_KICK_MAX, (6.2 + (p.spec.slideKick - 60)*0.17) * PACE * 1.05 * p.spec.slidePowerMult * SHOT_BOOST * sweet); ball.vx = Math.cos(p.slideAngle) * pwr; ball.vy = Math.sin(p.slideAngle) * pwr; ball.vz = p.spec.slideLob ? 11.4 : 2.4; ball.curve = 0; ball.shotPower = pwr; ball.shotOrigin = { x: p.x, y: p.y }; ball.fromShot = true; ball.lowBounces = 0; p.postShotSlideCd = 30; lastTouch = p; p.touchLock = 18; sfx("kick"); }
       else { if (ball.fromShot && lastTouch && lastTouch.team !== p.team) { p.stats.intercepts++; if (p.team === "blue") matchStats.blueIntercepts++; else matchStats.redIntercepts++; if (isInOwnBox(p, f)) { p.stats.saves++; if (p.team === "blue") matchStats.blueSaves++; else matchStats.redSaves++; } } ball.owner = p; ball.curve = 0; ball.fromShot = false; p.acquireAge = 0; p.botDecisionCd = 20; lastTouch = p; sfx("touch"); }
