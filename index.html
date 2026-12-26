@@ -499,9 +499,9 @@
 
 <script>
 const SUPABASE_CONFIG = {
-  url: window.ARENA_SUPABASE_URL || "",
-  anonKey: window.ARENA_SUPABASE_ANON_KEY || "",
-  enabled: false
+  url: "https://bmlftwfvyajhxfekxzq.supabase.co",
+  anonKey: "sb_publishable_SnnRfShk4-S8whuLUcR56A_rW0P3RqV",
+  enabled: true
 };
 let sbClient = null, sbSyncStatus = "local-only";
 function initSupabaseLayer() {
@@ -529,16 +529,18 @@ async function sbSyncProfile() {
 async function sbInsertMatch(entry) {
   if (!SUPABASE_CONFIG.enabled || !sbClient) return;
   try {
-    await sbClient.from("matches").insert({
-      mode: entry.mode,
-      fmt: entry.fmt,
-      blue_score: entry.blue,
-      red_score: entry.red,
+    const { error } = await sbClient.from("matches").insert({
+      team_a: entry.teamA || "AZUL",
+      score_a: entry.blue,
+      team_b: entry.teamB || "VERM",
+      score_b: entry.red,
       mvp: entry.mvp || null,
-      region,
-      player_nick: profile.loggedIn ? profile.nick : profile.guestId
+      goals_log: entry.goalsLog || []
     });
-  } catch {}
+    if (error) console.warn("Erro ao salvar no Supabase:", error.message);
+  } catch (e) {
+    console.warn("Falha de rede no Supabase:", e);
+  }
 }
 async function sbPullRecentMatches() {
   if (!SUPABASE_CONFIG.enabled || !sbClient) return;
